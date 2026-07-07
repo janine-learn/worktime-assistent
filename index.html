@@ -1,0 +1,1862 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arbeitszeit</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7f6;
+      --panel: #ffffff;
+      --ink: #17211d;
+      --muted: #65716c;
+      --line: #dbe2de;
+      --accent: #0f766e;
+      --accent-strong: #0b5f59;
+      --warn: #a85d00;
+      --danger: #b42318;
+      --good: #18794e;
+      --focus: #7c3aed;
+      --shadow: 0 16px 48px rgba(22, 32, 29, .10);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(15, 118, 110, .08), transparent 34%),
+        linear-gradient(315deg, rgba(123, 97, 255, .06), transparent 30%),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .48;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+
+    .subline {
+      color: var(--muted);
+      margin: 8px 0 0;
+      font-size: 15px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .button {
+      min-height: 40px;
+      border-radius: var(--radius);
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 3px 10px rgba(22, 32, 29, .05);
+      white-space: nowrap;
+    }
+
+    .button.primary {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px rgba(15, 118, 110, .20);
+    }
+
+    .button.primary:hover { background: var(--accent-strong); }
+    .button:hover { border-color: #b8c4bf; }
+    .button.danger { color: var(--danger); }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(330px, 420px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, .92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .clock-panel {
+      padding: 22px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      border-radius: 999px;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #e9f6f2;
+      color: var(--good);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 0 5px rgba(24, 121, 78, .10);
+    }
+
+    .status-pill.idle {
+      background: #f0f3f2;
+      color: var(--muted);
+    }
+
+    .status-pill.break {
+      background: #fff4df;
+      color: var(--warn);
+    }
+
+    .clock {
+      font-size: clamp(46px, 10vw, 66px);
+      line-height: 1;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0 12px;
+      letter-spacing: 0;
+    }
+
+    .today-meta {
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .quick-actions .button {
+      min-height: 52px;
+      font-weight: 750;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #fbfcfb;
+      min-width: 0;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .metric strong {
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 10px 0;
+      overflow-x: auto;
+    }
+
+    .tab {
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 750;
+      border: 1px solid transparent;
+      border-bottom: 0;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      color: var(--ink);
+      background: #fff;
+      border-color: var(--line);
+      transform: translateY(1px);
+    }
+
+    .tab-page {
+      display: none;
+      padding: 18px;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+
+    .period-nav {
+      display: flex;
+      gap: 8px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+
+    .period-nav label {
+      min-width: 130px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0 12px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .compact-form {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .compact-form .wide {
+      grid-column: span 2;
+    }
+
+    .badge {
+      display: inline-flex;
+      min-height: 28px;
+      align-items: center;
+      border-radius: 999px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #eef7f5;
+      color: var(--accent-strong);
+      white-space: nowrap;
+    }
+
+    .badge.warn {
+      background: #fff4df;
+      color: var(--warn);
+    }
+
+    .workload-card,
+    .timer-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfb;
+      padding: 14px;
+      margin: 14px 0 0;
+    }
+
+    .workload-head,
+    .timer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .workload-head h3,
+    .timer-head h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .workload-meter {
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #dce5e1;
+      background: #e8eeeb;
+    }
+
+    .workload-fill {
+      display: block;
+      height: 100%;
+      width: var(--value, 0%);
+      max-width: 100%;
+      background: var(--bar, var(--good));
+    }
+
+    .workload-card.warn .workload-fill { --bar: var(--warn); }
+    .workload-card.danger .workload-fill { --bar: var(--danger); }
+    .workload-card.warn .badge { background: #fff4df; color: var(--warn); }
+    .workload-card.danger .badge { background: #fff0ee; color: var(--danger); }
+
+    .timer-display {
+      font-size: clamp(36px, 8vw, 52px);
+      line-height: 1;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0 12px;
+    }
+
+    .timer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .year-calendar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .month-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfb;
+      padding: 10px;
+    }
+
+    .month-card h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+    }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+
+    .day-cell {
+      min-height: 26px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid transparent;
+    }
+
+    .day-cell.weekend,
+    .day-cell.holiday {
+      background: #f0f3f2;
+      color: #8a9690;
+    }
+
+    .day-cell.vacation {
+      background: #fff6dc;
+      color: #8a5a00;
+      border-color: #ffe2a1;
+      font-weight: 800;
+    }
+
+    .day-cell.sick {
+      background: #fff0ee;
+      color: #a32b20;
+      border-color: #ffd4ce;
+      font-weight: 800;
+    }
+
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .holiday-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      max-width: 680px;
+    }
+
+    .account-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: #fbfcfb;
+      margin-bottom: 16px;
+    }
+
+    .account-card strong {
+      display: block;
+      font-size: 30px;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      margin-top: 5px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: var(--radius);
+      padding: 0 10px;
+      outline: none;
+      min-width: 0;
+    }
+
+    textarea {
+      min-height: 78px;
+      padding: 10px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, .12);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+      border-color: var(--focus);
+      box-shadow: 0 0 0 5px rgba(124, 58, 237, .16);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      background: #fbfcfb;
+    }
+
+    td.time, td.duration, th.time, th.duration {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .entry-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .icon-button {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: var(--radius);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    .icon-button:hover {
+      color: var(--ink);
+      background: #f0f3f2;
+      border-color: var(--line);
+    }
+
+    .icon-button.danger:hover {
+      color: var(--danger);
+      background: #fff0ee;
+      border-color: #ffd4ce;
+    }
+
+    .empty {
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed #c8d2cd;
+      border-radius: var(--radius);
+      background: #fbfcfb;
+      padding: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .side-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .form-grid .wide {
+      grid-column: span 4;
+    }
+
+    .side-form .wide {
+      grid-column: span 2;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 680px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 10px 0 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(18px);
+      min-height: 42px;
+      max-width: min(520px, calc(100% - 32px));
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      background: #17211d;
+      color: #fff;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, .24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .clock-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      header {
+        display: grid;
+      }
+
+      .header-actions {
+        justify-content: stretch;
+      }
+
+      .header-actions .button {
+        flex: 1 1 140px;
+      }
+
+      .summary-grid, .quick-actions, .settings-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .year-calendar {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .compact-form {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .compact-form .wide {
+        grid-column: span 2;
+      }
+
+      .form-grid .wide {
+        grid-column: span 2;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        min-width: 820px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Arbeitszeit</h1>
+        <p class="subline" id="dateLine"></p>
+      </div>
+      <div class="header-actions">
+        <button class="button" id="exportCsv" type="button" title="CSV exportieren">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+          CSV
+        </button>
+        <button class="button" id="printView" type="button" title="Drucken">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 14h12v8H6z"></path></svg>
+          Drucken
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel clock-panel" aria-labelledby="manualTitle">
+        <div class="status-row">
+          <h2 id="manualTitle" style="margin:0;font-size:18px;">Arbeitszeit eintragen</h2>
+          <div class="status-pill idle"><span class="dot"></span><span>Manuell</span></div>
+        </div>
+        <form id="entryForm">
+          <div class="form-grid side-form">
+            <label>Datum <input type="date" id="entryDate" required></label>
+            <label>Start <input type="time" id="entryStart" required></label>
+            <label>Ende <input type="time" id="entryEnd" required></label>
+            <label>Pause in Minuten <input type="number" id="entryBreak" min="0" step="5" value="0"></label>
+            <label class="wide">Notiz <textarea id="entryNote" maxlength="180" placeholder="Projekt, Tätigkeit oder Hinweis"></textarea></label>
+          </div>
+          <button class="button primary" type="submit" style="width:100%;min-height:48px;">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><path d="M17 21v-8H7v8"></path><path d="M7 3v5h8"></path></svg>
+            Eintrag speichern
+          </button>
+          <p class="hint">Shortcut: Alt + S speichert den Eintrag.</p>
+        </form>
+        <div class="timer-card" aria-labelledby="timerTitle">
+          <div class="timer-head">
+            <h3 id="timerTitle">Fokus-Timer</h3>
+            <span class="badge" id="timerStatus">Bereit</span>
+          </div>
+          <label>Projekt für Arbeitsblock <input type="text" id="timerProject" maxlength="120" placeholder="z. B. Lernmodul, Konzept, Review"></label>
+          <div class="timer-display" id="timerDisplay" aria-live="polite">25:00</div>
+          <div class="timer-actions">
+            <button class="button primary" id="timerStart" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"></path></svg>
+              Fokus starten
+            </button>
+            <button class="button" id="timerBook" type="button" disabled>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><path d="M17 21v-8H7v8"></path><path d="M7 3v5h8"></path></svg>
+              Verbuchen
+            </button>
+          </div>
+          <p class="hint">Shortcuts: Leertaste startet den Fokus-Timer, Alt + B verbucht einen abgeschlossenen Fokusblock.</p>
+        </div>
+        <div class="summary-grid">
+          <div class="metric"><span>Heute</span><strong id="todayTotal">0:00</strong></div>
+          <div class="metric"><span>Woche</span><strong id="weekTotal">0:00</strong></div>
+          <div class="metric"><span>Wochensaldo</span><strong id="balanceTotal">0:00</strong></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <nav class="tabs" aria-label="Ansichten">
+          <button class="tab active" data-tab="overview" type="button">Übersicht</button>
+          <button class="tab" data-tab="settings" type="button">Einstellungen</button>
+        </nav>
+
+        <section class="tab-page active" id="overview">
+          <div class="toolbar">
+            <div class="period-nav">
+              <button class="icon-button" id="previousPeriod" type="button" title="Vorheriger Zeitraum" aria-label="Vorherigen Zeitraum anzeigen">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+              </button>
+              <label>Ansicht
+                <select id="periodMode">
+                  <option value="week">Woche</option>
+                  <option value="month">Monat</option>
+                  <option value="year">Jahr</option>
+                  <option value="custom">Individuell</option>
+                </select>
+              </label>
+              <label>Zeitraum <input type="date" id="periodDate"></label>
+              <button class="icon-button" id="nextPeriod" type="button" title="Nächster Zeitraum" aria-label="Nächsten Zeitraum anzeigen">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
+              <label class="custom-range">Von <input type="date" id="fromDate"></label>
+              <label class="custom-range">Bis <input type="date" id="toDate"></label>
+            </div>
+            <button class="button" id="clearFilter" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path></svg>
+              Heute
+            </button>
+          </div>
+          <div class="summary-grid" style="margin:0 0 16px;">
+            <div class="metric"><span>Zeitraum</span><strong id="periodTotal">0:00</strong></div>
+            <div class="metric"><span>Abwesenheit</span><strong id="absenceTotal">0:00</strong></div>
+            <div class="metric"><span>Saldo</span><strong id="periodBalance">0:00</strong></div>
+            <div class="metric"><span>Verbleibender Urlaub</span><strong id="vacationBalance">0 von 0</strong></div>
+          </div>
+          <div class="workload-card" id="workloadCard" aria-labelledby="workloadTitle">
+            <div class="workload-head">
+              <h3 id="workloadTitle">Workload-Ampel</h3>
+              <span class="badge" id="workloadStatus">Grün</span>
+            </div>
+            <div class="workload-meter" role="meter" id="workloadMeter" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" aria-label="Auslastung der Sollarbeitszeit">
+              <span class="workload-fill" id="workloadFill"></span>
+            </div>
+            <p class="hint" id="workloadHint">Noch keine Arbeitszeit im ausgewählten Zeitraum.</p>
+          </div>
+          <div id="entryList"></div>
+
+          <div class="section-title">
+            <h3>Urlaub und Krankheit</h3>
+            <span class="badge warn" id="absenceCount">0 Tage</span>
+          </div>
+          <form id="absenceForm" class="compact-form">
+            <label>Von <input type="date" id="absenceFromDate" required></label>
+            <label>Bis <input type="date" id="absenceToDate" required></label>
+            <label>Art
+              <select id="absenceType">
+                <option value="vacation">Urlaub</option>
+                <option value="sick">Krankheit</option>
+              </select>
+            </label>
+            <label>Stunden pro Tag <input type="number" id="absenceHours" min="0" max="24" step="0.1"></label>
+            <label class="wide">Notiz <input type="text" id="absenceNote" maxlength="120" placeholder="Optional"></label>
+            <button class="button primary" type="submit">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><path d="M3 10h18"></path><rect x="3" y="4" width="18" height="18" rx="2"></rect></svg>
+              Eintragen
+            </button>
+          </form>
+          <div id="absenceList"></div>
+
+          <div class="section-title">
+            <h3>Jahresübersicht</h3>
+            <span class="badge" id="yearOverviewLabel">Aktuelles Jahr</span>
+          </div>
+          <div id="yearCalendar" class="year-calendar" aria-label="Jahresübersicht für Urlaub, Krankheit und Feiertage"></div>
+          <div class="legend">
+            <span>🏝 Urlaub</span>
+            <span>● Krankheit</span>
+            <span>Feiertage und freie Tage grau</span>
+          </div>
+        </section>
+
+        <section class="tab-page" id="settings">
+          <div class="account-card">
+            <span class="hint">Aktuelles Überstundenkonto</span>
+            <strong id="overtimeAccount">0:00</strong>
+          </div>
+          <form id="overtimeForm" class="compact-form">
+            <label>Datum <input type="date" id="overtimeDate" required></label>
+            <label>Korrektur in Stunden <input type="number" id="overtimeHours" step="0.25" required></label>
+            <label class="wide">Notiz <input type="text" id="overtimeNote" maxlength="140" placeholder="z. B. Startsaldo, Auszahlung, Korrektur"></label>
+            <button class="button primary" type="submit">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              Buchen
+            </button>
+          </form>
+          <div id="overtimeList"></div>
+
+          <div class="section-title">
+            <h3>Einstellungen</h3>
+          </div>
+          <div class="settings-grid">
+            <label>Wochen-Sollzeit <input type="number" id="weeklyTargetHours" min="0" max="80" step="0.25"></label>
+            <label>Standardpause <input type="number" id="defaultBreak" min="0" max="240" step="5"></label>
+            <label>Arbeitstage pro Woche <input type="number" id="workDays" min="1" max="7" step="1"></label>
+            <label>Urlaubstage pro Jahr (Gesamt) <input type="number" id="vacationDays" min="0" max="80" step="0.5"></label>
+          </div>
+          <div class="section-title">
+            <h3>Feiertage</h3>
+          </div>
+          <form id="holidayForm" class="compact-form">
+            <label>Datum <input type="date" id="holidayDate" required></label>
+            <label class="wide">Name <input type="text" id="holidayName" maxlength="80" placeholder="z. B. Tag der Deutschen Einheit" required></label>
+            <button class="button primary" type="submit">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              Hinzufügen
+            </button>
+          </form>
+          <div id="holidayList" class="holiday-list"></div>
+          <p class="hint">Änderungen werden automatisch lokal in diesem Browser gespeichert.</p>
+          <div style="margin-top:18px;">
+            <button class="button danger" id="deleteAll" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+              Alle Daten löschen
+            </button>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const storeKey = "arbeitszeit.app.v1";
+    const focusDurationMinutes = 25;
+    const timer = {
+      duration: focusDurationMinutes * 60,
+      remaining: focusDurationMinutes * 60,
+      startedAt: null,
+      intervalId: null,
+      completed: false
+    };
+    const state = loadState();
+    const els = {
+      dateLine: document.querySelector("#dateLine"),
+      todayTotal: document.querySelector("#todayTotal"),
+      weekTotal: document.querySelector("#weekTotal"),
+      balanceTotal: document.querySelector("#balanceTotal"),
+      entryList: document.querySelector("#entryList"),
+      entryForm: document.querySelector("#entryForm"),
+      periodMode: document.querySelector("#periodMode"),
+      periodDate: document.querySelector("#periodDate"),
+      previousPeriod: document.querySelector("#previousPeriod"),
+      nextPeriod: document.querySelector("#nextPeriod"),
+      fromDate: document.querySelector("#fromDate"),
+      toDate: document.querySelector("#toDate"),
+      clearFilter: document.querySelector("#clearFilter"),
+      periodTotal: document.querySelector("#periodTotal"),
+      absenceTotal: document.querySelector("#absenceTotal"),
+      periodBalance: document.querySelector("#periodBalance"),
+      vacationBalance: document.querySelector("#vacationBalance"),
+      entryDate: document.querySelector("#entryDate"),
+      entryStart: document.querySelector("#entryStart"),
+      entryEnd: document.querySelector("#entryEnd"),
+      entryBreak: document.querySelector("#entryBreak"),
+      entryNote: document.querySelector("#entryNote"),
+      workloadCard: document.querySelector("#workloadCard"),
+      workloadStatus: document.querySelector("#workloadStatus"),
+      workloadMeter: document.querySelector("#workloadMeter"),
+      workloadFill: document.querySelector("#workloadFill"),
+      workloadHint: document.querySelector("#workloadHint"),
+      timerProject: document.querySelector("#timerProject"),
+      timerDisplay: document.querySelector("#timerDisplay"),
+      timerStatus: document.querySelector("#timerStatus"),
+      timerStart: document.querySelector("#timerStart"),
+      timerBook: document.querySelector("#timerBook"),
+      absenceForm: document.querySelector("#absenceForm"),
+      absenceFromDate: document.querySelector("#absenceFromDate"),
+      absenceToDate: document.querySelector("#absenceToDate"),
+      absenceType: document.querySelector("#absenceType"),
+      absenceHours: document.querySelector("#absenceHours"),
+      absenceNote: document.querySelector("#absenceNote"),
+      absenceList: document.querySelector("#absenceList"),
+      absenceCount: document.querySelector("#absenceCount"),
+      yearCalendar: document.querySelector("#yearCalendar"),
+      yearOverviewLabel: document.querySelector("#yearOverviewLabel"),
+      overtimeForm: document.querySelector("#overtimeForm"),
+      overtimeDate: document.querySelector("#overtimeDate"),
+      overtimeHours: document.querySelector("#overtimeHours"),
+      overtimeNote: document.querySelector("#overtimeNote"),
+      overtimeAccount: document.querySelector("#overtimeAccount"),
+      overtimeList: document.querySelector("#overtimeList"),
+      weeklyTargetHours: document.querySelector("#weeklyTargetHours"),
+      defaultBreak: document.querySelector("#defaultBreak"),
+      workDays: document.querySelector("#workDays"),
+      vacationDays: document.querySelector("#vacationDays"),
+      holidayForm: document.querySelector("#holidayForm"),
+      holidayDate: document.querySelector("#holidayDate"),
+      holidayName: document.querySelector("#holidayName"),
+      holidayList: document.querySelector("#holidayList"),
+      exportCsv: document.querySelector("#exportCsv"),
+      printView: document.querySelector("#printView"),
+      deleteAll: document.querySelector("#deleteAll"),
+      toast: document.querySelector("#toast")
+    };
+
+    function loadState() {
+      const fallback = {
+        entries: [],
+        absences: [],
+        holidays: [],
+        overtimeAdjustments: [],
+        settings: { weeklyTargetHours: 40, defaultBreak: 30, workDays: 5, vacationDays: 30 }
+      };
+      try {
+        const saved = JSON.parse(localStorage.getItem(storeKey) || "{}");
+        const savedSettings = saved.settings || {};
+        const migratedWeeklyTarget = savedSettings.weeklyTargetHours ?? (Number(savedSettings.targetHours || 8) * Number(savedSettings.workDays || 5));
+        return {
+          ...fallback,
+          ...saved,
+          entries: saved.entries || fallback.entries,
+          absences: saved.absences || fallback.absences,
+          holidays: saved.holidays || fallback.holidays,
+          overtimeAdjustments: saved.overtimeAdjustments || fallback.overtimeAdjustments,
+          settings: {
+            ...fallback.settings,
+            ...savedSettings,
+            weeklyTargetHours: migratedWeeklyTarget,
+            workDays: Number(savedSettings.workDays || fallback.settings.workDays),
+            vacationDays: Number(savedSettings.vacationDays ?? fallback.settings.vacationDays)
+          }
+        };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(storeKey, JSON.stringify(state));
+    }
+
+    function uid() {
+      return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function isoDate(date = new Date()) {
+      const local = new Date(date);
+      local.setMinutes(local.getMinutes() - local.getTimezoneOffset());
+      return local.toISOString().slice(0, 10);
+    }
+
+    function minutesBetween(date, start, end) {
+      const startDate = new Date(`${date}T${start}`);
+      let endDate = new Date(`${date}T${end}`);
+      if (endDate < startDate) endDate.setDate(endDate.getDate() + 1);
+      return Math.max(0, Math.round((endDate - startDate) / 60000));
+    }
+
+    function entryMinutes(entry) {
+      return Math.max(0, minutesBetween(entry.date, entry.start, entry.end) - Number(entry.breakMinutes || 0));
+    }
+
+    function absenceMinutes(absence) {
+      return Math.max(0, Math.round(Number(absence.hours || 0) * 60));
+    }
+
+    function formatDuration(minutes, signed = false) {
+      const sign = minutes < 0 ? "-" : signed && minutes > 0 ? "+" : "";
+      const abs = Math.abs(Math.round(minutes));
+      return `${sign}${Math.floor(abs / 60)}:${String(abs % 60).padStart(2, "0")}`;
+    }
+
+    function formatTimer(seconds) {
+      const clamped = Math.max(0, Math.round(seconds));
+      return `${String(Math.floor(clamped / 60)).padStart(2, "0")}:${String(clamped % 60).padStart(2, "0")}`;
+    }
+
+    function weekStart(date) {
+      const d = new Date(date);
+      const day = d.getDay() || 7;
+      d.setDate(d.getDate() - day + 1);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function addMonths(date, months) {
+      const d = new Date(date);
+      d.setMonth(d.getMonth() + months);
+      return d;
+    }
+
+    function addYears(date, years) {
+      const d = new Date(date);
+      d.setFullYear(d.getFullYear() + years);
+      return d;
+    }
+
+    function monthStart(date) {
+      return new Date(date.getFullYear(), date.getMonth(), 1);
+    }
+
+    function monthEnd(date) {
+      return new Date(date.getFullYear(), date.getMonth() + 1, 0);
+    }
+
+    function yearStart(date) {
+      return new Date(date.getFullYear(), 0, 1);
+    }
+
+    function yearEnd(date) {
+      return new Date(date.getFullYear(), 11, 31);
+    }
+
+    function currentPeriodRange() {
+      const base = new Date(`${els.periodDate.value || isoDate()}T12:00`);
+      if (els.periodMode.value === "month") return { from: isoDate(monthStart(base)), to: isoDate(monthEnd(base)) };
+      if (els.periodMode.value === "year") return { from: isoDate(yearStart(base)), to: isoDate(yearEnd(base)) };
+      if (els.periodMode.value === "custom") return { from: els.fromDate.value, to: els.toDate.value };
+      const start = weekStart(base);
+      return { from: isoDate(start), to: isoDate(addDays(start, 6)) };
+    }
+
+    function applyPeriodRange() {
+      const range = currentPeriodRange();
+      els.fromDate.value = range.from;
+      els.toDate.value = range.to;
+      document.querySelectorAll(".custom-range").forEach(item => {
+        item.style.display = els.periodMode.value === "custom" ? "grid" : "none";
+      });
+    }
+
+    function movePeriod(direction) {
+      const base = new Date(`${els.periodDate.value || isoDate()}T12:00`);
+      let next = addDays(base, direction * 7);
+      if (els.periodMode.value === "month") next = addMonths(base, direction);
+      if (els.periodMode.value === "year") next = addYears(base, direction);
+      if (els.periodMode.value === "custom") next = addDays(base, direction);
+      els.periodDate.value = isoDate(next);
+      applyPeriodRange();
+      renderAll();
+    }
+
+    function isConfiguredWorkday(dateString) {
+      const day = new Date(`${dateString}T12:00`).getDay() || 7;
+      return day <= Number(state.settings.workDays || 5);
+    }
+
+    function holidayForDate(dateString) {
+      return state.holidays.find(holiday => holiday.date === dateString);
+    }
+
+    function isHoliday(dateString) {
+      return Boolean(holidayForDate(dateString));
+    }
+
+    function isRegularWorkday(dateString) {
+      return isConfiguredWorkday(dateString) && !isHoliday(dateString);
+    }
+
+    function dailyTargetHours() {
+      return Number(state.settings.weeklyTargetHours || 0) / Number(state.settings.workDays || 5);
+    }
+
+    function datesInRange(from, to) {
+      const result = [];
+      if (!from || !to) return result;
+      const start = new Date(`${from}T12:00`);
+      const end = new Date(`${to}T12:00`);
+      for (let cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
+        result.push(isoDate(cursor));
+      }
+      return result;
+    }
+
+    function filteredEntries() {
+      return state.entries
+        .filter(entry => !els.fromDate.value || entry.date >= els.fromDate.value)
+        .filter(entry => !els.toDate.value || entry.date <= els.toDate.value)
+        .sort((a, b) => `${b.date}T${b.start}`.localeCompare(`${a.date}T${a.start}`));
+    }
+
+    function filteredAbsences() {
+      return state.absences
+        .filter(absence => !els.fromDate.value || absence.date >= els.fromDate.value)
+        .filter(absence => !els.toDate.value || absence.date <= els.toDate.value)
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function totalsForRange(from, to) {
+      return state.entries
+        .filter(entry => entry.date >= from && entry.date <= to)
+        .reduce((sum, entry) => sum + entryMinutes(entry), 0);
+    }
+
+    function absenceTotalsForRange(from, to) {
+      return state.absences
+        .filter(absence => absence.date >= from && absence.date <= to)
+        .reduce((sum, absence) => sum + absenceMinutes(absence), 0);
+    }
+
+    function expectedMinutesForRange(from, to) {
+      if (!from || !to) return 0;
+      const dailyTarget = Number(state.settings.weeklyTargetHours || 0) * 60 / Number(state.settings.workDays || 5);
+      let total = 0;
+      for (let cursor = new Date(`${from}T12:00`); cursor <= new Date(`${to}T12:00`); cursor.setDate(cursor.getDate() + 1)) {
+        if (isRegularWorkday(isoDate(cursor))) total += dailyTarget;
+      }
+      return Math.round(total);
+    }
+
+    function creditedMinutesForRange(from, to) {
+      return totalsForRange(from, to) + absenceTotalsForRange(from, to);
+    }
+
+    function vacationDaysUsed(year = new Date().getFullYear()) {
+      const dates = new Set(
+        state.absences
+          .filter(absence => absence.type === "vacation" && new Date(`${absence.date}T12:00`).getFullYear() === year)
+          .map(absence => absence.date)
+      );
+      return dates.size;
+    }
+
+    function selectedYear() {
+      return new Date(`${els.periodDate.value || isoDate()}T12:00`).getFullYear();
+    }
+
+    function overtimeAdjustmentMinutes() {
+      return state.overtimeAdjustments.reduce((sum, item) => sum + Math.round(Number(item.hours || 0) * 60), 0);
+    }
+
+    function overtimeAccountMinutes() {
+      const trackedWeeks = new Set([
+        ...state.entries.map(entry => isoDate(weekStart(new Date(`${entry.date}T12:00`)))),
+        ...state.absences.map(absence => isoDate(weekStart(new Date(`${absence.date}T12:00`))))
+      ]);
+      const automaticBalance = [...trackedWeeks].reduce((sum, weekFrom) => {
+        const weekTo = isoDate(addDays(new Date(`${weekFrom}T12:00`), 6));
+        return sum + creditedMinutesForRange(weekFrom, weekTo) - expectedMinutesForRange(weekFrom, weekTo);
+      }, 0);
+      return automaticBalance + overtimeAdjustmentMinutes();
+    }
+
+    function renderStatus() {
+      const now = new Date();
+      els.dateLine.textContent = now.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+    }
+
+    function renderTimer() {
+      els.timerDisplay.textContent = formatTimer(timer.remaining);
+      els.timerStart.disabled = Boolean(timer.intervalId);
+      els.timerBook.disabled = !timer.completed;
+      if (timer.intervalId) {
+        els.timerStatus.textContent = "Läuft";
+      } else if (timer.completed) {
+        els.timerStatus.textContent = "Bereit zum Verbuchen";
+      } else {
+        els.timerStatus.textContent = "Bereit";
+      }
+    }
+
+    function startFocusTimer() {
+      if (timer.intervalId) return;
+      if (timer.completed) {
+        showToast("Bitte den abgeschlossenen Fokusblock zuerst verbuchen.");
+        return;
+      }
+      timer.remaining = timer.duration;
+      timer.startedAt = new Date();
+      timer.completed = false;
+      renderTimer();
+      timer.intervalId = setInterval(() => {
+        timer.remaining -= 1;
+        if (timer.remaining <= 0) {
+          clearInterval(timer.intervalId);
+          timer.intervalId = null;
+          timer.remaining = 0;
+          timer.completed = true;
+          showToast("Fokusphase abgeschlossen. Arbeitsblock kann verbucht werden.");
+        }
+        renderTimer();
+      }, 1000);
+      showToast("25-Minuten-Fokusphase gestartet.");
+    }
+
+    function bookFocusBlock() {
+      if (!timer.completed || !timer.startedAt) return;
+      const start = new Date(timer.startedAt);
+      const end = new Date(start.getTime() + timer.duration * 1000);
+      const entry = {
+        id: uid(),
+        date: isoDate(start),
+        start: start.toTimeString().slice(0, 5),
+        end: end.toTimeString().slice(0, 5),
+        breakMinutes: 0,
+        note: els.timerProject.value.trim() || "Fokusblock"
+      };
+      state.entries.push(entry);
+      saveState();
+      timer.remaining = timer.duration;
+      timer.startedAt = null;
+      timer.completed = false;
+      renderTimer();
+      showToast("Fokusblock als Arbeitszeit verbucht.");
+      renderAll();
+    }
+
+    function renderTotals() {
+      const today = isoDate();
+      const week = weekStart(new Date());
+      const weekFrom = isoDate(week);
+      const weekTo = isoDate(addDays(week, 6));
+      const totalToday = creditedMinutesForRange(today, today);
+      const totalWeek = creditedMinutesForRange(weekFrom, weekTo);
+      const balance = totalWeek - expectedMinutesForRange(weekFrom, weekTo);
+      els.todayTotal.textContent = formatDuration(totalToday);
+      els.weekTotal.textContent = formatDuration(totalWeek);
+      els.balanceTotal.textContent = formatDuration(balance, true);
+    }
+
+    function renderPeriodSummary() {
+      const range = currentPeriodRange();
+      const worked = totalsForRange(range.from, range.to);
+      const absences = absenceTotalsForRange(range.from, range.to);
+      const credited = worked + absences;
+      const balance = credited - expectedMinutesForRange(range.from, range.to);
+      const year = selectedYear();
+      const allowance = Number(state.settings.vacationDays || 0);
+      const usedVacation = vacationDaysUsed(year);
+      els.periodTotal.textContent = formatDuration(credited);
+      els.absenceTotal.textContent = formatDuration(absences);
+      els.periodBalance.textContent = formatDuration(balance, true);
+      els.vacationBalance.textContent = `${Math.max(0, allowance - usedVacation)} von ${allowance}`;
+    }
+
+    function renderWorkloadSignal() {
+      const range = currentPeriodRange();
+      const credited = creditedMinutesForRange(range.from, range.to);
+      const expected = expectedMinutesForRange(range.from, range.to);
+      const percent = expected ? Math.round((credited / expected) * 100) : 0;
+      let status = "Grün";
+      let hint = `${formatDuration(credited)} von ${formatDuration(expected)} Sollzeit erfasst.`;
+      els.workloadCard.classList.remove("warn", "danger");
+      if (percent >= 120) {
+        status = "Rot";
+        hint = `Kritische Auslastung: ${percent}% der Sollzeit. Ressourcen oder Scope prüfen.`;
+        els.workloadCard.classList.add("danger");
+      } else if (percent >= 100) {
+        status = "Gelb";
+        hint = `Hohe Auslastung: ${percent}% der Sollzeit. Prioritäten beobachten.`;
+        els.workloadCard.classList.add("warn");
+      } else if (!expected) {
+        hint = "Bitte Wochen-Sollzeit und Arbeitstage prüfen.";
+      }
+      els.workloadStatus.textContent = status;
+      els.workloadFill.style.setProperty("--value", `${Math.min(percent, 150) / 1.5}%`);
+      els.workloadMeter.setAttribute("aria-valuenow", String(Math.min(percent, 150)));
+      els.workloadMeter.setAttribute("aria-valuetext", `${percent}% Auslastung, Status ${status}`);
+      els.workloadHint.textContent = hint;
+    }
+
+    function entryActionLabel(entry, action) {
+      const note = entry.note ? ` ${entry.note}` : "";
+      return `Eintrag vom ${formatDate(entry.date)}${note} ${action}`;
+    }
+
+    function formatDate(dateString) {
+      return new Date(`${dateString}T12:00`).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
+    function renderEntries() {
+      const entries = filteredEntries();
+      if (!entries.length) {
+        els.entryList.innerHTML = '<div class="empty">Keine Einträge im ausgewählten Zeitraum.</div>';
+        return;
+      }
+      els.entryList.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th class="time">Start</th>
+                <th class="time">Ende</th>
+                <th class="duration">Pause</th>
+                <th class="duration">Arbeitszeit</th>
+                <th>Notiz</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${entries.map(entry => `
+                <tr>
+                  <td>${new Date(`${entry.date}T12:00`).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" })}</td>
+                  <td class="time">${entry.start}</td>
+                  <td class="time">${entry.end}</td>
+                  <td class="duration">${formatDuration(Number(entry.breakMinutes || 0))}</td>
+                  <td class="duration"><strong>${formatDuration(entryMinutes(entry))}</strong></td>
+                  <td>${escapeHtml(entry.note || "")}</td>
+                  <td>
+                    <div class="entry-actions">
+                      <button class="icon-button" title="Duplizieren" aria-label="${escapeHtml(entryActionLabel(entry, "duplizieren"))}" data-copy="${entry.id}" type="button">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+                      </button>
+                      <button class="icon-button danger" title="Löschen" aria-label="${escapeHtml(entryActionLabel(entry, "löschen"))}" data-delete="${entry.id}" type="button">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderAbsences() {
+      const absences = filteredAbsences();
+      els.absenceCount.textContent = `${absences.length} ${absences.length === 1 ? "Tag" : "Tage"}`;
+      if (!absences.length) {
+        els.absenceList.innerHTML = '<div class="empty">Keine Urlaubs- oder Krankentage im ausgewählten Zeitraum.</div>';
+        return;
+      }
+      els.absenceList.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Art</th>
+                <th class="duration">Stunden</th>
+                <th>Notiz</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${absences.map(absence => `
+                <tr>
+                  <td>${new Date(`${absence.date}T12:00`).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" })}</td>
+                  <td><span class="badge ${absence.type === "sick" ? "warn" : ""}">${absence.type === "sick" ? "Krankheit" : "Urlaub"}</span></td>
+                  <td class="duration"><strong>${formatDuration(absenceMinutes(absence))}</strong></td>
+                  <td>${escapeHtml(absence.note || "")}</td>
+                  <td>
+                    <div class="entry-actions">
+                      <button class="icon-button danger" title="Löschen" aria-label="${escapeHtml(`${absence.type === "sick" ? "Krankentag" : "Urlaubstag"} vom ${formatDate(absence.date)} löschen`)}" data-delete-absence="${absence.id}" type="button">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderYearCalendar() {
+      const year = selectedYear();
+      els.yearOverviewLabel.textContent = String(year);
+      const monthNames = Array.from({ length: 12 }, (_, index) => new Date(year, index, 1).toLocaleDateString("de-DE", { month: "long" }));
+      const absenceByDate = new Map(state.absences.map(absence => [absence.date, absence]));
+      els.yearCalendar.innerHTML = monthNames.map((monthName, month) => {
+        const first = new Date(year, month, 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const leadingBlanks = (first.getDay() || 7) - 1;
+        const blanks = Array.from({ length: leadingBlanks }, () => '<span class="day-cell" aria-hidden="true"></span>').join("");
+        const days = Array.from({ length: daysInMonth }, (_, index) => {
+          const day = index + 1;
+          const date = isoDate(new Date(year, month, day, 12));
+          const absence = absenceByDate.get(date);
+          const holiday = holidayForDate(date);
+          const classes = ["day-cell"];
+          let marker = String(day);
+          let label = `${formatDate(date)}`;
+          if (!isConfiguredWorkday(date)) classes.push("weekend");
+          if (holiday) {
+            classes.push("holiday");
+            label += `, Feiertag ${holiday.name}`;
+          }
+          if (absence?.type === "vacation") {
+            classes.push("vacation");
+            marker = "🏝";
+            label += ", Urlaub";
+          }
+          if (absence?.type === "sick") {
+            classes.push("sick");
+            marker = "●";
+            label += ", Krankheit";
+          }
+          return `<span class="${classes.join(" ")}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">${marker}</span>`;
+        }).join("");
+        return `
+          <section class="month-card" aria-label="${monthName} ${year}">
+            <h4>${monthName}</h4>
+            <div class="month-grid">${blanks}${days}</div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function renderHolidays() {
+      const holidays = [...state.holidays].sort((a, b) => a.date.localeCompare(b.date));
+      if (!holidays.length) {
+        els.holidayList.innerHTML = '<div class="empty">Noch keine Feiertage eingetragen.</div>';
+        return;
+      }
+      els.holidayList.innerHTML = holidays.map(holiday => `
+        <div class="account-card" style="margin:0;">
+          <div class="status-row" style="margin:0;">
+            <div>
+              <strong style="font-size:15px;">${escapeHtml(holiday.name)}</strong>
+              <p class="hint" style="margin:4px 0 0;">${formatDate(holiday.date)}</p>
+            </div>
+            <button class="icon-button danger" title="Feiertag löschen" aria-label="${escapeHtml(`Feiertag ${holiday.name} am ${formatDate(holiday.date)} löschen`)}" data-delete-holiday="${holiday.id}" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path></svg>
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderOvertime() {
+      els.overtimeAccount.textContent = formatDuration(overtimeAccountMinutes(), true);
+      const items = [...state.overtimeAdjustments].sort((a, b) => b.date.localeCompare(a.date));
+      if (!items.length) {
+        els.overtimeList.innerHTML = '<div class="empty">Noch keine manuellen Überstundenbuchungen.</div>';
+        return;
+      }
+      els.overtimeList.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th class="duration">Korrektur</th>
+                <th>Notiz</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map(item => `
+                <tr>
+                  <td>${new Date(`${item.date}T12:00`).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}</td>
+                  <td class="duration"><strong>${formatDuration(Math.round(Number(item.hours || 0) * 60), true)}</strong></td>
+                  <td>${escapeHtml(item.note || "")}</td>
+                  <td>
+                    <div class="entry-actions">
+                      <button class="icon-button danger" title="Löschen" aria-label="${escapeHtml(`Überstundenbuchung vom ${formatDate(item.date)} löschen`)}" data-delete-overtime="${item.id}" type="button">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function renderAll() {
+      renderStatus();
+      applyPeriodRange();
+      renderTotals();
+      renderPeriodSummary();
+      renderWorkloadSignal();
+      renderEntries();
+      renderAbsences();
+      renderYearCalendar();
+      renderOvertime();
+      renderHolidays();
+      renderTimer();
+    }
+
+    function addManualEntry(event) {
+      event.preventDefault();
+      const entry = {
+        id: uid(),
+        date: els.entryDate.value,
+        start: els.entryStart.value,
+        end: els.entryEnd.value,
+        breakMinutes: Number(els.entryBreak.value || 0),
+        note: els.entryNote.value.trim()
+      };
+      if (!entry.date || !entry.start || !entry.end) return;
+      if (entryMinutes(entry) <= 0) {
+        showToast("Der Eintrag braucht eine positive Arbeitszeit.");
+        return;
+      }
+      state.entries.push(entry);
+      saveState();
+      els.entryForm.reset();
+      setDefaults();
+      showToast("Eintrag gespeichert.");
+      renderAll();
+    }
+
+    function addAbsence(event) {
+      event.preventDefault();
+      const from = els.absenceFromDate.value;
+      const to = els.absenceToDate.value;
+      const hours = Number(els.absenceHours.value || 0);
+      if (!from || !to || hours <= 0) {
+        showToast("Bitte Zeitraum und Stunden für die Abwesenheit eintragen.");
+        return;
+      }
+      if (to < from) {
+        showToast("Das Bis-Datum muss nach dem Von-Datum liegen.");
+        return;
+      }
+      const dates = datesInRange(from, to).filter(isRegularWorkday);
+      if (!dates.length) {
+        showToast("Im ausgewählten Zeitraum liegen keine buchbaren Arbeitstage.");
+        return;
+      }
+      const existing = new Set(state.absences.map(absence => `${absence.date}:${absence.type}`));
+      const additions = dates
+        .filter(date => !existing.has(`${date}:${els.absenceType.value}`))
+        .map(date => ({
+          id: uid(),
+          date,
+          type: els.absenceType.value,
+          hours,
+          note: els.absenceNote.value.trim()
+        }));
+      state.absences.push(...additions);
+      saveState();
+      els.absenceForm.reset();
+      setDefaults(false);
+      showToast(`${additions.length} Abwesenheitstage gespeichert.`);
+      renderAll();
+    }
+
+    function addHoliday(event) {
+      event.preventDefault();
+      const holiday = {
+        id: uid(),
+        date: els.holidayDate.value,
+        name: els.holidayName.value.trim()
+      };
+      if (!holiday.date || !holiday.name) return;
+      state.holidays = state.holidays.filter(item => item.date !== holiday.date);
+      state.holidays.push(holiday);
+      saveState();
+      els.holidayForm.reset();
+      setDefaults(false);
+      showToast("Feiertag gespeichert.");
+      renderAll();
+    }
+
+    function addOvertimeAdjustment(event) {
+      event.preventDefault();
+      const item = {
+        id: uid(),
+        date: els.overtimeDate.value,
+        hours: Number(els.overtimeHours.value || 0),
+        note: els.overtimeNote.value.trim()
+      };
+      if (!item.date || item.hours === 0) {
+        showToast("Bitte Datum und eine Korrektur ungleich 0 eintragen.");
+        return;
+      }
+      state.overtimeAdjustments.push(item);
+      saveState();
+      els.overtimeForm.reset();
+      setDefaults(false);
+      showToast("Überstundenbuchung gespeichert.");
+      renderAll();
+    }
+
+    function duplicateEntry(id) {
+      const original = state.entries.find(entry => entry.id === id);
+      if (!original) return;
+      state.entries.push({ ...original, id: uid(), date: isoDate(), note: original.note ? `${original.note} Kopie` : "" });
+      saveState();
+      showToast("Eintrag dupliziert.");
+      renderAll();
+    }
+
+    function deleteEntry(id) {
+      state.entries = state.entries.filter(entry => entry.id !== id);
+      saveState();
+      showToast("Eintrag gelöscht.");
+      renderAll();
+    }
+
+    function deleteAbsence(id) {
+      state.absences = state.absences.filter(absence => absence.id !== id);
+      saveState();
+      showToast("Abwesenheit gelöscht.");
+      renderAll();
+    }
+
+    function deleteOvertimeAdjustment(id) {
+      state.overtimeAdjustments = state.overtimeAdjustments.filter(item => item.id !== id);
+      saveState();
+      showToast("Überstundenbuchung gelöscht.");
+      renderAll();
+    }
+
+    function deleteHoliday(id) {
+      state.holidays = state.holidays.filter(holiday => holiday.id !== id);
+      saveState();
+      showToast("Feiertag gelöscht.");
+      renderAll();
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.tab === id));
+      document.querySelectorAll(".tab-page").forEach(page => page.classList.toggle("active", page.id === id));
+    }
+
+    function updateSettings() {
+      state.settings.weeklyTargetHours = Number(els.weeklyTargetHours.value || 0);
+      state.settings.defaultBreak = Number(els.defaultBreak.value || 0);
+      state.settings.workDays = Number(els.workDays.value || 5);
+      state.settings.vacationDays = Number(els.vacationDays.value || 0);
+      saveState();
+      setDefaults(false);
+      renderAll();
+    }
+
+    function setDefaults(resetDates = true) {
+      if (resetDates) {
+        const today = isoDate();
+        const monday = isoDate(weekStart(new Date()));
+        els.fromDate.value = monday;
+        els.toDate.value = today;
+        els.periodDate.value = today;
+      }
+      els.entryDate.value = isoDate();
+      els.entryStart.value = "09:00";
+      els.entryEnd.value = "17:00";
+      els.entryBreak.value = state.settings.defaultBreak;
+      els.absenceFromDate.value = els.absenceFromDate.value || isoDate();
+      els.absenceToDate.value = els.absenceToDate.value || els.absenceFromDate.value;
+      els.absenceHours.value = dailyTargetHours();
+      els.overtimeDate.value = els.overtimeDate.value || isoDate();
+      els.holidayDate.value = els.holidayDate.value || isoDate();
+      els.weeklyTargetHours.value = state.settings.weeklyTargetHours;
+      els.defaultBreak.value = state.settings.defaultBreak;
+      els.workDays.value = state.settings.workDays;
+      els.vacationDays.value = state.settings.vacationDays;
+    }
+
+    function exportCsv() {
+      const rows = [["Typ", "Datum", "Start", "Ende", "Pause Minuten", "Stunden/Minuten", "Notiz"]];
+      filteredEntries().reverse().forEach(entry => {
+        rows.push(["Arbeitszeit", entry.date, entry.start, entry.end, entry.breakMinutes || 0, entryMinutes(entry), entry.note || ""]);
+      });
+      filteredAbsences().reverse().forEach(absence => {
+        rows.push([absence.type === "sick" ? "Krank" : "Urlaub", absence.date, "", "", "", absence.hours, absence.note || ""]);
+      });
+      state.overtimeAdjustments.forEach(item => {
+        rows.push(["Überstundenkorrektur", item.date, "", "", "", item.hours, item.note || ""]);
+      });
+      state.holidays.forEach(item => {
+        rows.push(["Feiertag", item.date, "", "", "", "", item.name || ""]);
+      });
+      const csv = rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `arbeitszeit-${isoDate()}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 2400);
+    }
+
+    function isTextInputTarget(target) {
+      return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+    }
+
+    function handleShortcuts(event) {
+      if (event.altKey && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        els.entryForm.requestSubmit();
+        return;
+      }
+      if (event.altKey && event.key.toLowerCase() === "b") {
+        event.preventDefault();
+        bookFocusBlock();
+        return;
+      }
+      if (event.code === "Space" && !event.altKey && !event.ctrlKey && !event.metaKey && !isTextInputTarget(event.target)) {
+        event.preventDefault();
+        startFocusTimer();
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => switchTab(tab.dataset.tab)));
+    els.entryForm.addEventListener("submit", addManualEntry);
+    els.timerStart.addEventListener("click", startFocusTimer);
+    els.timerBook.addEventListener("click", bookFocusBlock);
+    els.absenceForm.addEventListener("submit", addAbsence);
+    els.holidayForm.addEventListener("submit", addHoliday);
+    els.overtimeForm.addEventListener("submit", addOvertimeAdjustment);
+    els.periodMode.addEventListener("change", () => { applyPeriodRange(); renderAll(); });
+    els.periodDate.addEventListener("change", () => { applyPeriodRange(); renderAll(); });
+    els.previousPeriod.addEventListener("click", () => movePeriod(-1));
+    els.nextPeriod.addEventListener("click", () => movePeriod(1));
+    els.fromDate.addEventListener("change", renderAll);
+    els.toDate.addEventListener("change", renderAll);
+    els.clearFilter.addEventListener("click", () => {
+      els.periodMode.value = "week";
+      setDefaults(true);
+      renderAll();
+    });
+    els.exportCsv.addEventListener("click", exportCsv);
+    els.printView.addEventListener("click", () => window.print());
+    els.entryList.addEventListener("click", event => {
+      const deleteButton = event.target.closest("[data-delete]");
+      const copyButton = event.target.closest("[data-copy]");
+      if (deleteButton) deleteEntry(deleteButton.dataset.delete);
+      if (copyButton) duplicateEntry(copyButton.dataset.copy);
+    });
+    els.absenceList.addEventListener("click", event => {
+      const deleteButton = event.target.closest("[data-delete-absence]");
+      if (deleteButton) deleteAbsence(deleteButton.dataset.deleteAbsence);
+    });
+    els.overtimeList.addEventListener("click", event => {
+      const deleteButton = event.target.closest("[data-delete-overtime]");
+      if (deleteButton) deleteOvertimeAdjustment(deleteButton.dataset.deleteOvertime);
+    });
+    els.holidayList.addEventListener("click", event => {
+      const deleteButton = event.target.closest("[data-delete-holiday]");
+      if (deleteButton) deleteHoliday(deleteButton.dataset.deleteHoliday);
+    });
+    [els.weeklyTargetHours, els.defaultBreak, els.workDays, els.vacationDays].forEach(input => input.addEventListener("change", updateSettings));
+    els.deleteAll.addEventListener("click", () => {
+      if (!confirm("Alle gespeicherten Arbeitszeiten, Abwesenheiten, Feiertage und Überstundenbuchungen löschen?")) return;
+      state.entries = [];
+      state.absences = [];
+      state.holidays = [];
+      state.overtimeAdjustments = [];
+      saveState();
+      showToast("Alle Daten gelöscht.");
+      renderAll();
+    });
+    document.addEventListener("keydown", handleShortcuts);
+
+    setDefaults(true);
+    renderAll();
+  </script>
+</body>
+</html>
