@@ -27,6 +27,12 @@
     };
   </script>
   <style>
+    @property --fill {
+      syntax: "<percentage>";
+      inherits: false;
+      initial-value: 0%;
+    }
+
     :focus-visible {
       outline: 3px solid #7c3aed;
       outline-offset: 3px;
@@ -37,9 +43,81 @@
       aspect-ratio: 1;
       min-height: 2rem;
     }
+
+    .save-spinner {
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid rgba(255, 255, 255, .45);
+      border-top-color: #fff;
+      border-radius: 999px;
+      animation: spin .7s linear infinite;
+    }
+
+    .save-check {
+      animation: pop .28s ease-out;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      z-index: 60;
+      width: .55rem;
+      height: .8rem;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: confetti-fall .9s ease-out forwards;
+    }
+
+    .sun-pop {
+      position: fixed;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: 999px;
+      background: conic-gradient(#fbbf24 var(--fill), #fff7d6 0);
+      box-shadow: 0 18px 48px rgba(251, 191, 36, .28);
+      pointer-events: none;
+      animation: sun-fill .95s ease-out forwards;
+    }
+
+    .sun-pop::after {
+      content: "☀";
+      display: grid;
+      place-items: center;
+      width: 3.2rem;
+      height: 3.2rem;
+      border-radius: 999px;
+      background: #fff;
+      font-size: 1.8rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(.65); opacity: .2; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes confetti-fall {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)); opacity: 0; }
+    }
+
+    @keyframes sun-fill {
+      0% { --fill: 0%; transform: translate(-50%, -50%) scale(.75); opacity: .15; }
+      55% { --fill: 100%; transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+      100% { --fill: 100%; transform: translate(-50%, -50%) scale(.9); opacity: 0; }
+    }
   </style>
 </head>
 <body class="min-h-screen bg-canvas text-ink antialiased">
+  <div id="saveIndicator" class="fixed right-5 top-5 z-50 hidden items-center gap-2 rounded-full bg-sage px-4 py-2 text-sm font-black text-white shadow-soft" role="status" aria-live="polite">
+    <span id="saveIndicatorIcon" class="save-spinner" aria-hidden="true"></span>
+    <span id="saveIndicatorText">Speichern...</span>
+  </div>
   <div class="mx-auto grid min-h-screen w-[min(1320px,calc(100%-28px))] gap-4 py-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:py-6">
     <aside class="rounded-lg border border-line bg-white p-3 shadow-soft lg:sticky lg:top-6 lg:h-[calc(100vh-48px)]">
       <div class="mb-5 rounded-lg bg-[#e8f7ef] p-4">
@@ -125,7 +203,7 @@
               Notiz
               <input id="absenceNote" type="text" maxlength="140" placeholder="Optional" class="h-12 rounded-lg border border-line px-3 text-base font-bold text-ink">
             </label>
-            <button class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-sage px-4 text-lg font-black text-white shadow-sm hover:bg-sageDark lg:mt-7" type="submit">
+            <button id="absenceSubmit" class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-sage px-4 text-lg font-black text-white shadow-sm hover:bg-sageDark lg:mt-7" type="submit">
               <span aria-hidden="true">📅</span>
               Eintragen
             </button>
@@ -238,7 +316,7 @@
               </label>
             </div>
 
-            <button class="mt-5 inline-flex h-14 w-full items-center justify-center gap-3 rounded-lg bg-sage px-4 text-lg font-black text-white shadow-sm hover:bg-sageDark" type="submit">
+            <button id="timeEntrySubmit" class="mt-5 inline-flex h-14 w-full items-center justify-center gap-3 rounded-lg bg-sage px-4 text-lg font-black text-white shadow-sm hover:bg-sageDark" type="submit">
               <span aria-hidden="true">💾</span>
               Eintrag speichern
             </button>
@@ -426,6 +504,7 @@
       absenceType: document.querySelector("#absenceType"),
       absenceHours: document.querySelector("#absenceHours"),
       absenceNote: document.querySelector("#absenceNote"),
+      absenceSubmit: document.querySelector("#absenceSubmit"),
       absenceList: document.querySelector("#absenceList"),
       calendarTitle: document.querySelector("#calendarTitle"),
       calendarGrid: document.querySelector("#calendarGrid"),
@@ -446,6 +525,7 @@
       entryEnd: document.querySelector("#entryEnd"),
       entryBreak: document.querySelector("#entryBreak"),
       entryNote: document.querySelector("#entryNote"),
+      timeEntrySubmit: document.querySelector("#timeEntrySubmit"),
       todayEntryTotal: document.querySelector("#todayEntryTotal"),
       weekEntryTotal: document.querySelector("#weekEntryTotal"),
       weekEntryBalance: document.querySelector("#weekEntryBalance"),
@@ -461,6 +541,9 @@
       exportData: document.querySelector("#exportData"),
       importDataButton: document.querySelector("#importDataButton"),
       importData: document.querySelector("#importData"),
+      saveIndicator: document.querySelector("#saveIndicator"),
+      saveIndicatorIcon: document.querySelector("#saveIndicatorIcon"),
+      saveIndicatorText: document.querySelector("#saveIndicatorText"),
       overtimeAccount: document.querySelector("#overtimeAccount"),
       overtimeForm: document.querySelector("#overtimeForm"),
       overtimeDate: document.querySelector("#overtimeDate"),
@@ -509,6 +592,66 @@
         : "mt-1 text-sm font-bold text-red-700";
     }
 
+    function showSaveIndicator(ok = true) {
+      if (!els.saveIndicator) return;
+      els.saveIndicator.classList.remove("hidden");
+      els.saveIndicator.classList.add("inline-flex");
+      els.saveIndicatorIcon.className = ok ? "save-check" : "save-check";
+      els.saveIndicatorIcon.textContent = ok ? "✓" : "!";
+      els.saveIndicatorText.textContent = ok ? "Gespeichert" : "Nicht gespeichert";
+      clearTimeout(showSaveIndicator.timer);
+      showSaveIndicator.timer = setTimeout(() => {
+        els.saveIndicator.classList.add("hidden");
+        els.saveIndicator.classList.remove("inline-flex");
+        els.saveIndicatorIcon.textContent = "";
+        els.saveIndicatorIcon.className = "save-spinner";
+        els.saveIndicatorText.textContent = "Speichern...";
+      }, 1400);
+    }
+
+    function showButtonSaved(button, label, icon = "✓") {
+      if (!button) return;
+      const original = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '<span class="save-spinner" aria-hidden="true"></span> Speichern...';
+      setTimeout(() => {
+        button.innerHTML = `<span class="save-check" aria-hidden="true">${icon}</span> ${label}`;
+        setTimeout(() => {
+          button.innerHTML = original;
+          button.disabled = false;
+        }, 900);
+      }, 260);
+    }
+
+    function launchConfetti(sourceElement) {
+      const rect = sourceElement?.getBoundingClientRect?.() || { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+      const originX = rect.left + rect.width / 2;
+      const originY = rect.top + rect.height / 2;
+      const colors = ["#0f766e", "#22c55e", "#fbbf24", "#7c3aed", "#ef4444"];
+      for (let index = 0; index < 22; index += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.style.left = `${originX}px`;
+        piece.style.top = `${originY}px`;
+        piece.style.background = colors[index % colors.length];
+        piece.style.setProperty("--dx", `${Math.round((Math.random() - .5) * 260)}px`);
+        piece.style.setProperty("--dy", `${Math.round(90 + Math.random() * 150)}px`);
+        piece.style.setProperty("--rot", `${Math.round((Math.random() - .5) * 540)}deg`);
+        document.body.appendChild(piece);
+        piece.addEventListener("animationend", () => piece.remove());
+      }
+    }
+
+    function launchSun(sourceElement) {
+      const rect = sourceElement?.getBoundingClientRect?.() || { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+      const sun = document.createElement("span");
+      sun.className = "sun-pop";
+      sun.style.left = `${rect.left + rect.width / 2}px`;
+      sun.style.top = `${rect.top + rect.height / 2}px`;
+      document.body.appendChild(sun);
+      sun.addEventListener("animationend", () => sun.remove());
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(storeKey) || localStorage.getItem(legacyStoreKey) || "{}";
@@ -532,8 +675,10 @@
         localStorage.setItem(storeKey, serialized);
         localStorage.setItem(legacyStoreKey, serialized);
         updateStorageStatus(true);
+        showSaveIndicator(true);
       } catch {
         updateStorageStatus(false);
+        showSaveIndicator(false);
       }
     }
 
@@ -977,6 +1122,8 @@
         }));
       state.absences.push(...additions);
       saveState();
+      showButtonSaved(els.absenceSubmit, "Eingetragen", "☀");
+      launchSun(els.absenceSubmit);
       els.absenceForm.reset();
       els.absenceFrom.value = isoDate(new Date());
       els.absenceTo.value = isoDate(new Date());
@@ -1018,6 +1165,8 @@
       if (!entry.date || !entry.start || !entry.end || entryMinutes(entry) <= 0) return;
       state.timeEntries.push(entry);
       saveState();
+      showButtonSaved(els.timeEntrySubmit, "Gespeichert", "✓");
+      launchConfetti(els.timeEntrySubmit);
       els.timeEntryForm.reset();
       els.entryDate.value = isoDate(new Date());
       els.entryStart.value = "09:00";
