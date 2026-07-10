@@ -314,6 +314,27 @@
         </section>
 
         <section class="rounded-lg border border-line bg-white p-5 shadow-soft">
+          <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h3 class="text-xl font-black">Daten & Cache</h3>
+              <p id="storageStatus" class="mt-1 text-sm font-bold text-muted">Browser-Speicher wird geprüft.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="exportData" class="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 font-black text-ink hover:border-sage" type="button">
+                <span aria-hidden="true">⬇</span>
+                Export
+              </button>
+              <button id="importDataButton" class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-sage px-4 font-black text-white shadow-sm hover:bg-sageDark" type="button">
+                <span aria-hidden="true">⬆</span>
+                Import
+              </button>
+              <input id="importData" type="file" accept="application/json,.json" class="hidden">
+            </div>
+          </div>
+          <p class="text-sm font-bold text-muted">Auf GitHub Pages werden Daten pro Browser gespeichert. Für Gerätewechsel oder Browserwechsel nutze Export und Import.</p>
+        </section>
+
+        <section class="rounded-lg border border-line bg-white p-5 shadow-soft">
           <div class="mb-5 rounded-lg border border-line bg-[#fbfcfb] p-5">
             <p class="text-sm font-bold text-muted">Aktuelles Überstundenkonto</p>
             <strong id="overtimeAccount" class="mt-2 block text-4xl font-black">0:00</strong>
@@ -436,6 +457,10 @@
       vacationAllowance: document.querySelector("#vacationAllowance"),
       profilePreview: document.querySelector("#profilePreview"),
       targetPreview: document.querySelector("#targetPreview"),
+      storageStatus: document.querySelector("#storageStatus"),
+      exportData: document.querySelector("#exportData"),
+      importDataButton: document.querySelector("#importDataButton"),
+      importData: document.querySelector("#importData"),
       overtimeAccount: document.querySelector("#overtimeAccount"),
       overtimeForm: document.querySelector("#overtimeForm"),
       overtimeDate: document.querySelector("#overtimeDate"),
@@ -459,6 +484,31 @@
       };
     }
 
+    function serializeState() {
+      return JSON.stringify({
+        profileName: state.profileName,
+        targetHours: state.targetHours,
+        actualHours: state.actualHours,
+        timeEntries: state.timeEntries || [],
+        overtimeAdjustments: state.overtimeAdjustments || [],
+        absences: state.absences || [],
+        vacationAllowance: state.vacationAllowance,
+        selectedYear: state.selectedYear,
+        selectedWeek: state.selectedWeek,
+        activeView: state.activeView
+      });
+    }
+
+    function updateStorageStatus(ok = true) {
+      if (!els?.storageStatus) return;
+      els.storageStatus.textContent = ok
+        ? "Automatische Browser-Speicherung ist aktiv."
+        : "Browser-Speicherung ist blockiert. Bitte Export/Import verwenden.";
+      els.storageStatus.className = ok
+        ? "mt-1 text-sm font-bold text-sage"
+        : "mt-1 text-sm font-bold text-red-700";
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(storeKey) || localStorage.getItem(legacyStoreKey) || "{}";
@@ -477,20 +527,48 @@
     }
 
     function saveState() {
-      const serialized = JSON.stringify({
-        profileName: state.profileName,
-        targetHours: state.targetHours,
-        actualHours: state.actualHours,
-        timeEntries: state.timeEntries || [],
-        overtimeAdjustments: state.overtimeAdjustments || [],
-        absences: state.absences || [],
-        vacationAllowance: state.vacationAllowance,
-        selectedYear: state.selectedYear,
-        selectedWeek: state.selectedWeek,
-        activeView: state.activeView
+      try {
+        const serialized = serializeState();
+        localStorage.setItem(storeKey, serialized);
+        localStorage.setItem(legacyStoreKey, serialized);
+        updateStorageStatus(true);
+      } catch {
+        updateStorageStatus(false);
+      }
+    }
+
+    function exportState() {
+      const blob = new Blob([serializeState()], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `worktime-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importState(file) {
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        try {
+          const imported = JSON.parse(String(reader.result || "{}"));
+          Object.assign(state, {
+            ...defaultState(),
+            ...imported,
+            timeEntries: imported.timeEntries || [],
+            overtimeAdjustments: imported.overtimeAdjustments || [],
+            absences: imported.absences || [],
+            vacationAllowance: imported.vacationAllowance ?? 30
+          });
+          saveState();
+          initControls();
+          switchView(state.activeView);
+          renderAll();
+        } catch {
+          updateStorageStatus(false);
+        }
       });
-      localStorage.setItem(storeKey, serialized);
-      localStorage.setItem(legacyStoreKey, serialized);
+      reader.readAsText(file);
     }
 
     function getHolidays(year) {
@@ -864,6 +942,14 @@
 
     els.navButtons.forEach(button => {
       button.addEventListener("click", () => switchView(button.dataset.view));
+    });
+
+    els.exportData.addEventListener("click", exportState);
+    els.importDataButton.addEventListener("click", () => els.importData.click());
+    els.importData.addEventListener("change", () => {
+      const file = els.importData.files?.[0];
+      if (file) importState(file);
+      els.importData.value = "";
     });
 
     els.holidayYear.addEventListener("change", () => {
