@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Berlin Holiday & Workload Planner</title>
+  <title>Worktime Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -124,20 +124,24 @@
         <div class="mb-2 grid h-11 w-11 place-items-center rounded-lg bg-white text-2xl shadow-sm" aria-hidden="true">🏙️</div>
         <h1 class="text-xl font-black leading-tight">Worktime Tracker</h1>
         <p class="mt-1 text-sm font-bold text-muted">2025–2035</p>
+        <button id="languageToggle" class="mt-3 inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-line bg-white px-3 text-xs font-black text-ink hover:border-sage" type="button" aria-label="Sprache wechseln">
+          <span aria-hidden="true">🌐</span>
+          <span id="languageToggleText">EN</span>
+        </button>
       </div>
 
       <nav class="grid gap-2" aria-label="Hauptnavigation">
         <button class="nav-button flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-black transition" data-view="holidays" type="button">
           <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#fff6dc]" aria-hidden="true">📅</span>
-          Feiertage & Urlaub
+          <span data-i18n="navHolidays">Feiertage & Urlaub</span>
         </button>
         <button class="nav-button flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-black transition" data-view="workload" type="button">
           <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#e8f7ef]" aria-hidden="true">📊</span>
-          Workload Tracker
+          <span data-i18n="navWorkload">Workload Tracker</span>
         </button>
         <button class="nav-button flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-black transition" data-view="settings" type="button">
           <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#f0f3f2]" aria-hidden="true">⚙️</span>
-          Einstellungen
+          <span data-i18n="navSettings">Einstellungen</span>
         </button>
       </nav>
     </aside>
@@ -147,65 +151,65 @@
         <header class="flex flex-col gap-4 rounded-lg border border-line bg-white p-5 shadow-soft md:flex-row md:items-end md:justify-between">
           <div>
             <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-[#e8f7ef] px-3 py-1 text-xs font-black text-sage">📍 Berlin</p>
-            <h2 class="text-3xl font-black tracking-tight lg:text-5xl">Feiertage & Urlaub</h2>
+            <h2 class="text-3xl font-black tracking-tight lg:text-5xl" data-i18n="holidaysTitle">Feiertage & Urlaub</h2>
           </div>
           <label class="grid gap-1 text-xs font-black text-muted">
-            Jahr
+            <span data-i18n="year">Jahr</span>
             <select id="holidayYear" class="h-11 rounded-lg border border-line bg-white px-3 text-base font-black text-ink"></select>
           </label>
         </header>
 
         <div class="grid gap-4 md:grid-cols-4">
           <article class="rounded-lg border border-line bg-white p-5 shadow-soft">
-            <p class="text-xs font-black uppercase text-muted">Gesamt</p>
+            <p class="text-xs font-black uppercase text-muted" data-i18n="total">Gesamt</p>
             <strong id="holidayTotal" class="mt-2 block text-4xl font-black">0</strong>
           </article>
           <article class="rounded-lg border border-line bg-white p-5 shadow-soft">
-            <p class="text-xs font-black uppercase text-muted">Werktags</p>
+            <p class="text-xs font-black uppercase text-muted" data-i18n="weekdays">Werktags</p>
             <strong id="weekdayTotal" class="mt-2 block text-4xl font-black">0</strong>
           </article>
           <article class="rounded-lg border border-line bg-white p-5 shadow-soft">
-            <p class="text-xs font-black uppercase text-muted">Special</p>
+            <p class="text-xs font-black uppercase text-muted" data-i18n="special">Special</p>
             <strong id="specialTotal" class="mt-2 block text-4xl font-black">0</strong>
           </article>
           <article class="rounded-lg border border-line bg-white p-5 shadow-soft">
-            <p class="text-xs font-black uppercase text-muted">Nächster</p>
+            <p class="text-xs font-black uppercase text-muted" data-i18n="next">Nächster</p>
             <strong id="nextHoliday" class="mt-2 block text-2xl font-black">–</strong>
           </article>
         </div>
 
         <section class="rounded-lg border border-line bg-white p-5 shadow-soft">
           <div class="mb-5 flex items-center justify-between gap-3">
-            <h3 class="text-2xl font-black">Urlaub und Krankheit</h3>
+            <h3 class="text-2xl font-black" data-i18n="vacationSick">Urlaub und Krankheit</h3>
             <span id="vacationBalance" class="rounded-full bg-[#fff6dc] px-4 py-2 text-sm font-black text-[#8a5a00]">0 Tage</span>
           </div>
           <form id="absenceForm" class="grid gap-3 lg:grid-cols-4">
             <label class="grid gap-2 text-sm font-black text-muted">
-              Von
+              <span data-i18n="from">Von</span>
               <input id="absenceFrom" type="date" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
             </label>
             <label class="grid gap-2 text-sm font-black text-muted">
-              Bis
+              <span data-i18n="to">Bis</span>
               <input id="absenceTo" type="date" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
             </label>
             <label class="grid gap-2 text-sm font-black text-muted">
-              Art
+              <span data-i18n="type">Art</span>
               <select id="absenceType" class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
-                <option value="vacation">Urlaub</option>
-                <option value="sick">Krankheit</option>
+                <option value="vacation" data-i18n="vacation">Urlaub</option>
+                <option value="sick" data-i18n="sick">Krankheit</option>
               </select>
             </label>
             <label class="grid gap-2 text-sm font-black text-muted">
-              Stunden pro Tag
+              <span data-i18n="hoursPerDay">Stunden pro Tag</span>
               <input id="absenceHours" type="number" min="0" max="24" step="0.5" value="8" class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
             </label>
             <label class="grid gap-2 text-sm font-black text-muted lg:col-span-2">
-              Notiz
-              <input id="absenceNote" type="text" maxlength="140" placeholder="Optional" class="h-12 rounded-lg border border-line px-3 text-base font-bold text-ink">
+              <span data-i18n="note">Notiz</span>
+              <input id="absenceNote" type="text" maxlength="140" placeholder="Optional" data-i18n-placeholder="optional" class="h-12 rounded-lg border border-line px-3 text-base font-bold text-ink">
             </label>
             <button id="absenceSubmit" class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-sage px-4 text-lg font-black text-white shadow-sm hover:bg-sageDark lg:mt-7" type="submit">
               <span aria-hidden="true">📅</span>
-              Eintragen
+              <span data-i18n="add">Eintragen</span>
             </button>
           </form>
           <div id="absenceList" class="mt-5"></div>
@@ -216,9 +220,9 @@
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h3 id="calendarTitle" class="text-xl font-black">Kalender</h3>
               <div class="flex flex-wrap gap-2 text-xs font-black">
-                <span class="rounded-full bg-[#fff6dc] px-3 py-1 text-[#8a5a00]">● Feiertag</span>
-                <span class="rounded-full bg-[#f0f3f2] px-3 py-1 text-muted">● Wochenende</span>
-                <span class="rounded-full bg-[#e8f7ef] px-3 py-1 text-[#146c43]">● Arbeitstag</span>
+                <span class="rounded-full bg-[#fff6dc] px-3 py-1 text-[#8a5a00]" data-i18n="holidayLegend">● Feiertag</span>
+                <span class="rounded-full bg-[#f0f3f2] px-3 py-1 text-muted" data-i18n="weekendLegend">● Wochenende</span>
+                <span class="rounded-full bg-[#e8f7ef] px-3 py-1 text-[#146c43]" data-i18n="workdayLegend">● Arbeitstag</span>
               </div>
             </div>
             <div id="calendarGrid" class="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3"></div>
@@ -226,7 +230,7 @@
 
           <section class="rounded-lg border border-line bg-white p-4 shadow-soft">
             <div class="mb-4 flex items-center justify-between">
-              <h3 class="text-xl font-black">Liste</h3>
+              <h3 class="text-xl font-black" data-i18n="list">Liste</h3>
               <span aria-hidden="true" class="text-2xl">🎉</span>
             </div>
             <div id="holidayList" class="max-h-[760px] space-y-2 overflow-auto pr-1"></div>
@@ -236,15 +240,15 @@
 
       <section class="view hidden space-y-4" id="view-workload">
         <header class="rounded-lg border border-line bg-white p-5 shadow-soft">
-          <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-[#e8f7ef] px-3 py-1 text-xs font-black text-sage">📊 Live</p>
-          <h2 class="text-3xl font-black tracking-tight lg:text-5xl">Workload Tracker</h2>
+          <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-[#e8f7ef] px-3 py-1 text-xs font-black text-sage">📊 <span data-i18n="live">Live</span></p>
+          <h2 class="text-3xl font-black tracking-tight lg:text-5xl" data-i18n="workloadTitle">Workload Tracker</h2>
         </header>
 
         <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
           <section id="ampelCard" class="rounded-lg border border-line bg-white p-6 shadow-soft">
             <div class="mb-6 flex items-center justify-between gap-4">
               <div>
-                <p class="text-xs font-black uppercase text-muted">Ampel-System</p>
+                <p class="text-xs font-black uppercase text-muted" data-i18n="trafficSystem">Ampel-System</p>
                 <h3 id="ampelStatus" class="text-4xl font-black">Balanced</h3>
               </div>
               <div class="grid h-24 w-14 place-items-center rounded-full bg-[#edf2ef] p-2">
@@ -265,18 +269,18 @@
           </section>
 
           <section class="rounded-lg border border-line bg-white p-5 shadow-soft">
-            <h3 class="mb-4 text-xl font-black">Woche</h3>
+            <h3 class="mb-4 text-xl font-black" data-i18n="week">Woche</h3>
             <div class="grid gap-4">
               <label class="grid gap-1 text-xs font-black text-muted">
-                Ist-Stunden
+                <span data-i18n="actualHours">Ist-Stunden</span>
                 <input id="actualHours" type="number" min="0" max="120" step="0.5" value="32" class="h-12 rounded-lg border border-line px-3 text-xl font-black text-ink">
               </label>
               <label class="grid gap-1 text-xs font-black text-muted">
-                Woche
+                <span data-i18n="week">Woche</span>
                 <input id="weekLabel" type="week" class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
               </label>
               <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
-                <p class="text-xs font-black uppercase text-muted">Soll aus Einstellungen</p>
+                <p class="text-xs font-black uppercase text-muted" data-i18n="targetFromSettings">Soll aus Einstellungen</p>
                 <strong id="targetMirror" class="mt-2 block text-3xl font-black">40 h</strong>
               </div>
             </div>
@@ -286,52 +290,52 @@
         <section class="grid gap-4 xl:grid-cols-[minmax(0,560px)_minmax(0,1fr)]">
           <form id="timeEntryForm" class="rounded-lg border border-line bg-white p-6 shadow-soft">
             <div class="mb-6 flex items-center justify-between gap-4">
-              <h3 class="text-2xl font-black">Arbeitszeit eintragen</h3>
+              <h3 class="text-2xl font-black" data-i18n="timeEntryTitle">Arbeitszeit eintragen</h3>
               <span class="inline-flex items-center gap-2 rounded-full bg-[#f0f3f2] px-4 py-2 text-sm font-black text-muted">
                 <span class="h-2.5 w-2.5 rounded-full bg-[#65716c]" aria-hidden="true"></span>
-                Manuell
+                <span data-i18n="manual">Manuell</span>
               </span>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
               <label class="grid gap-2 text-sm font-black text-muted">
-                Datum
+                <span data-i18n="date">Datum</span>
                 <input id="entryDate" type="date" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
               </label>
               <label class="grid gap-2 text-sm font-black text-muted">
-                Start
+                <span data-i18n="start">Start</span>
                 <input id="entryStart" type="time" value="09:00" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
               </label>
               <label class="grid gap-2 text-sm font-black text-muted">
-                Ende
+                <span data-i18n="end">Ende</span>
                 <input id="entryEnd" type="time" value="17:00" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
               </label>
               <label class="grid gap-2 text-sm font-black text-muted">
-                Pause in Minuten
+                <span data-i18n="breakMinutes">Pause in Minuten</span>
                 <input id="entryBreak" type="number" min="0" step="5" value="0" class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
               </label>
               <label class="grid gap-2 text-sm font-black text-muted sm:col-span-2">
-                Notiz
-                <textarea id="entryNote" maxlength="180" placeholder="Projekt, Tätigkeit oder Hinweis" class="min-h-24 rounded-lg border border-line p-3 text-base font-bold text-ink"></textarea>
+                <span data-i18n="note">Notiz</span>
+                <textarea id="entryNote" maxlength="180" placeholder="Projekt, Tätigkeit oder Hinweis" data-i18n-placeholder="entryNotePlaceholder" class="min-h-24 rounded-lg border border-line p-3 text-base font-bold text-ink"></textarea>
               </label>
             </div>
 
             <button id="timeEntrySubmit" class="mt-5 inline-flex h-14 w-full items-center justify-center gap-3 rounded-lg bg-sage px-4 text-lg font-black text-white shadow-sm hover:bg-sageDark" type="submit">
               <span aria-hidden="true">💾</span>
-              Eintrag speichern
+              <span data-i18n="saveEntry">Eintrag speichern</span>
             </button>
 
             <div class="mt-5 grid grid-cols-3 gap-3">
               <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
-                <p class="text-sm font-bold text-muted">Heute</p>
+                <p class="text-sm font-bold text-muted" data-i18n="today">Heute</p>
                 <strong id="todayEntryTotal" class="mt-2 block text-2xl font-black">0:00</strong>
               </div>
               <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
-                <p class="text-sm font-bold text-muted">Woche</p>
+                <p class="text-sm font-bold text-muted" data-i18n="week">Woche</p>
                 <strong id="weekEntryTotal" class="mt-2 block text-2xl font-black">0:00</strong>
               </div>
               <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
-                <p class="text-sm font-bold text-muted">Wochensaldo</p>
+                <p class="text-sm font-bold text-muted" data-i18n="weeklyBalance">Wochensaldo</p>
                 <strong id="weekEntryBalance" class="mt-2 block text-2xl font-black">0:00</strong>
               </div>
             </div>
@@ -339,7 +343,7 @@
 
           <section class="rounded-lg border border-line bg-white p-5 shadow-soft">
             <div class="mb-4 flex items-center justify-between">
-              <h3 class="text-xl font-black">Einträge</h3>
+              <h3 class="text-xl font-black" data-i18n="entries">Einträge</h3>
               <span id="entryCount" class="rounded-full bg-[#e8f7ef] px-3 py-1 text-xs font-black text-sage">0</span>
             </div>
             <div id="timeEntryList" class="space-y-2"></div>
@@ -349,42 +353,42 @@
 
       <section class="view hidden space-y-4" id="view-settings">
         <header class="rounded-lg border border-line bg-white p-5 shadow-soft">
-          <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-[#f0f3f2] px-3 py-1 text-xs font-black text-muted">⚙️ Setup</p>
-          <h2 class="text-3xl font-black tracking-tight lg:text-5xl">Einstellungen</h2>
+          <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-[#f0f3f2] px-3 py-1 text-xs font-black text-muted">⚙️ <span data-i18n="setup">Setup</span></p>
+          <h2 class="text-3xl font-black tracking-tight lg:text-5xl" data-i18n="settingsTitle">Einstellungen</h2>
         </header>
 
         <section class="grid gap-4 lg:grid-cols-2">
           <form class="rounded-lg border border-line bg-white p-5 shadow-soft" id="settingsForm">
-            <h3 class="mb-4 text-xl font-black">Profil</h3>
+            <h3 class="mb-4 text-xl font-black" data-i18n="profile">Profil</h3>
             <div class="grid gap-4">
               <label class="grid gap-1 text-xs font-black text-muted">
-                Name
+                <span data-i18n="name">Name</span>
                 <input id="profileName" type="text" value="Berlin Team" class="h-11 rounded-lg border border-line px-3 text-base font-bold text-ink">
               </label>
               <label class="grid gap-1 text-xs font-black text-muted">
-                Soll-Arbeitszeit / Woche
+                <span data-i18n="targetWeekly">Soll-Arbeitszeit / Woche</span>
                 <input id="targetHours" type="number" min="1" max="80" step="0.5" value="40" class="h-11 rounded-lg border border-line px-3 text-base font-bold text-ink">
               </label>
               <label class="grid gap-1 text-xs font-black text-muted">
-                Urlaubstage / Jahr
+                <span data-i18n="vacationAllowance">Urlaubstage / Jahr</span>
                 <input id="vacationAllowance" type="number" min="0" max="80" step="0.5" value="30" class="h-11 rounded-lg border border-line px-3 text-base font-bold text-ink">
               </label>
               <button class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-sage px-4 font-black text-white shadow-sm hover:bg-sageDark" type="submit">
                 <span aria-hidden="true">💾</span>
-                Speichern
+                <span data-i18n="save">Speichern</span>
               </button>
             </div>
           </form>
 
           <aside class="rounded-lg border border-line bg-white p-5 shadow-soft">
-            <h3 class="mb-4 text-xl font-black">Preview</h3>
+            <h3 class="mb-4 text-xl font-black" data-i18n="preview">Vorschau</h3>
             <div class="grid gap-3">
               <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
-                <p class="text-xs font-black uppercase text-muted">Profil</p>
+                <p class="text-xs font-black uppercase text-muted" data-i18n="profile">Profil</p>
                 <strong id="profilePreview" class="mt-2 block text-2xl font-black">Berlin Team</strong>
               </div>
               <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
-                <p class="text-xs font-black uppercase text-muted">Soll</p>
+                <p class="text-xs font-black uppercase text-muted" data-i18n="target">Soll</p>
                 <strong id="targetPreview" class="mt-2 block text-2xl font-black">40 h</strong>
               </div>
             </div>
@@ -394,46 +398,46 @@
         <section class="rounded-lg border border-line bg-white p-5 shadow-soft">
           <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
-              <h3 class="text-xl font-black">Daten & Cache</h3>
+              <h3 class="text-xl font-black" data-i18n="dataCache">Daten & Cache</h3>
               <p id="storageStatus" class="mt-1 text-sm font-bold text-muted">Browser-Speicher wird geprüft.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button id="exportData" class="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 font-black text-ink hover:border-sage" type="button">
                 <span aria-hidden="true">⬇</span>
-                Export
+                <span data-i18n="export">Export</span>
               </button>
               <button id="importDataButton" class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-sage px-4 font-black text-white shadow-sm hover:bg-sageDark" type="button">
                 <span aria-hidden="true">⬆</span>
-                Import
+                <span data-i18n="import">Import</span>
               </button>
               <input id="importData" type="file" accept="application/json,.json" class="hidden">
             </div>
           </div>
-          <p class="text-sm font-bold text-muted">Auf GitHub Pages werden Daten pro Browser gespeichert. Für Gerätewechsel oder Browserwechsel nutze Export und Import.</p>
+          <p class="text-sm font-bold text-muted" data-i18n="cacheInfo">Auf GitHub Pages werden Daten pro Browser gespeichert. Für Gerätewechsel oder Browserwechsel nutze Export und Import.</p>
         </section>
 
         <section class="rounded-lg border border-line bg-white p-5 shadow-soft">
           <div class="mb-5 rounded-lg border border-line bg-[#fbfcfb] p-5">
-            <p class="text-sm font-bold text-muted">Aktuelles Überstundenkonto</p>
+            <p class="text-sm font-bold text-muted" data-i18n="currentOvertime">Aktuelles Überstundenkonto</p>
             <strong id="overtimeAccount" class="mt-2 block text-4xl font-black">0:00</strong>
           </div>
 
           <form id="overtimeForm" class="grid gap-3 md:grid-cols-[minmax(0,220px)_minmax(0,220px)_minmax(0,1fr)]">
             <label class="grid gap-2 text-sm font-black text-muted">
-              Datum
+              <span data-i18n="date">Datum</span>
               <input id="overtimeDate" type="date" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
             </label>
             <label class="grid gap-2 text-sm font-black text-muted">
-              Korrektur in Stunden
+              <span data-i18n="correctionHours">Korrektur in Stunden</span>
               <input id="overtimeHours" type="number" step="0.25" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
             </label>
             <label class="grid gap-2 text-sm font-black text-muted">
-              Notiz
-              <input id="overtimeNote" type="text" maxlength="140" placeholder="z. B. Startsaldo, Auszahlung, Korrektur" class="h-12 rounded-lg border border-line px-3 text-base font-bold text-ink">
+              <span data-i18n="note">Notiz</span>
+              <input id="overtimeNote" type="text" maxlength="140" placeholder="z. B. Startsaldo, Auszahlung, Korrektur" data-i18n-placeholder="overtimeNotePlaceholder" class="h-12 rounded-lg border border-line px-3 text-base font-bold text-ink">
             </label>
             <button class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-sage px-4 text-lg font-black text-white shadow-sm hover:bg-sageDark md:w-52" type="submit">
               <span aria-hidden="true">＋</span>
-              Buchen
+              <span data-i18n="book">Buchen</span>
             </button>
           </form>
 
@@ -441,9 +445,9 @@
             <table class="w-full min-w-[620px] border-collapse">
               <thead>
                 <tr class="border-b border-line text-left text-xs font-black uppercase text-muted">
-                  <th class="py-3 pr-4">Datum</th>
-                  <th class="py-3 pr-4">Korrektur</th>
-                  <th class="py-3 pr-4">Notiz</th>
+                  <th class="py-3 pr-4" data-i18n="date">Datum</th>
+                  <th class="py-3 pr-4" data-i18n="correction">Korrektur</th>
+                  <th class="py-3 pr-4" data-i18n="note">Notiz</th>
                   <th class="py-3"></th>
                 </tr>
               </thead>
@@ -484,8 +488,204 @@
       2035: [["03-23", "Karfreitag"], ["03-26", "Ostermontag"], ["05-03", "Christi Himmelfahrt"], ["05-14", "Pfingstmontag"]]
     };
 
-    const monthNames = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
-    const shortDays = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+    const monthNames = {
+      de: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+      en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    };
+    const shortDays = {
+      de: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+      en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    };
+    const holidayNamesEn = {
+      "Neujahr": "New Year's Day",
+      "Internationaler Frauentag": "International Women's Day",
+      "Tag der Arbeit": "Labour Day",
+      "Tag der Deutschen Einheit": "German Unity Day",
+      "1. Weihnachtstag": "Christmas Day",
+      "2. Weihnachtstag": "Boxing Day",
+      "80. Jahrestag der Befreiung": "80th Anniversary of Liberation",
+      "75. Jahrestag des Volksaufstands in der DDR": "75th Anniversary of the East German Uprising",
+      "Karfreitag": "Good Friday",
+      "Ostermontag": "Easter Monday",
+      "Christi Himmelfahrt": "Ascension Day",
+      "Pfingstmontag": "Whit Monday"
+    };
+    const translations = {
+      de: {
+        documentTitle: "Worktime Tracker",
+        navHolidays: "Feiertage & Urlaub",
+        navWorkload: "Workload Tracker",
+        navSettings: "Einstellungen",
+        holidaysTitle: "Feiertage & Urlaub",
+        year: "Jahr",
+        total: "Gesamt",
+        weekdays: "Werktags",
+        special: "Besonders",
+        next: "Nächster",
+        vacationSick: "Urlaub und Krankheit",
+        from: "Von",
+        to: "Bis",
+        type: "Art",
+        vacation: "Urlaub",
+        sick: "Krankheit",
+        hoursPerDay: "Stunden pro Tag",
+        note: "Notiz",
+        optional: "Optional",
+        add: "Eintragen",
+        holidayLegend: "● Feiertag",
+        weekendLegend: "● Wochenende",
+        workdayLegend: "● Arbeitstag",
+        list: "Liste",
+        calendar: "Kalender",
+        days: "Tage",
+        day: "Tag",
+        free: "frei",
+        weekendShort: "WE",
+        live: "Live",
+        workloadTitle: "Workload Tracker",
+        trafficSystem: "Ampel-System",
+        week: "Woche",
+        actualHours: "Ist-Stunden",
+        targetFromSettings: "Soll aus Einstellungen",
+        timeEntryTitle: "Arbeitszeit eintragen",
+        manual: "Manuell",
+        date: "Datum",
+        start: "Start",
+        end: "Ende",
+        breakMinutes: "Pause in Minuten",
+        entryNotePlaceholder: "Projekt, Tätigkeit oder Hinweis",
+        saveEntry: "Eintrag speichern",
+        today: "Heute",
+        weeklyBalance: "Wochensaldo",
+        entries: "Einträge",
+        balanced: "Ausgeglichen",
+        high: "Hoch",
+        critical: "Kritisch",
+        lowHint: "Niedrige Auslastung. Kapazität ist verfügbar.",
+        nearHint: "Nahe an der Kapazität. Prioritäten bewusst setzen.",
+        overloadHint: "Überlastung. Umfang oder Ressourcen ausgleichen.",
+        noEntries: "Keine Einträge in dieser Woche.",
+        workBlock: "Arbeitsblock",
+        deleteEntry: "Eintrag löschen",
+        noAbsences: "Keine Urlaubs- oder Krankheitstage im ausgewählten Jahr.",
+        deleteAbsence: "Abwesenheit löschen",
+        setup: "Setup",
+        settingsTitle: "Einstellungen",
+        profile: "Profil",
+        name: "Name",
+        targetWeekly: "Soll-Arbeitszeit / Woche",
+        vacationAllowance: "Urlaubstage / Jahr",
+        save: "Speichern",
+        preview: "Vorschau",
+        target: "Soll",
+        dataCache: "Daten & Cache",
+        storageChecking: "Browser-Speicher wird geprüft.",
+        storageActive: "Automatische Browser-Speicherung ist aktiv.",
+        storageBlocked: "Browser-Speicherung ist blockiert. Bitte Export/Import verwenden.",
+        export: "Export",
+        import: "Import",
+        cacheInfo: "Auf GitHub Pages werden Daten pro Browser gespeichert. Für Gerätewechsel oder Browserwechsel nutze Export und Import.",
+        currentOvertime: "Aktuelles Überstundenkonto",
+        correctionHours: "Korrektur in Stunden",
+        overtimeNotePlaceholder: "z. B. Startsaldo, Auszahlung, Korrektur",
+        book: "Buchen",
+        correction: "Korrektur",
+        noOvertime: "Noch keine Überstundenbuchungen.",
+        deleteOvertime: "Überstundenbuchung löschen",
+        saved: "Gespeichert",
+        notSaved: "Nicht gespeichert",
+        saving: "Speichern...",
+        entered: "Eingetragen",
+        switchLanguage: "Sprache auf Englisch umstellen"
+      },
+      en: {
+        documentTitle: "Worktime Tracker",
+        navHolidays: "Holidays & Vacation",
+        navWorkload: "Workload Tracker",
+        navSettings: "Settings",
+        holidaysTitle: "Holidays & Vacation",
+        year: "Year",
+        total: "Total",
+        weekdays: "Weekdays",
+        special: "Special",
+        next: "Next",
+        vacationSick: "Vacation and Sick Leave",
+        from: "From",
+        to: "To",
+        type: "Type",
+        vacation: "Vacation",
+        sick: "Sick Leave",
+        hoursPerDay: "Hours per day",
+        note: "Note",
+        optional: "Optional",
+        add: "Add",
+        holidayLegend: "● Holiday",
+        weekendLegend: "● Weekend",
+        workdayLegend: "● Workday",
+        list: "List",
+        calendar: "Calendar",
+        days: "days",
+        day: "day",
+        free: "off",
+        weekendShort: "WE",
+        live: "Live",
+        workloadTitle: "Workload Tracker",
+        trafficSystem: "Traffic Light",
+        week: "Week",
+        actualHours: "Actual hours",
+        targetFromSettings: "Target from settings",
+        timeEntryTitle: "Add working time",
+        manual: "Manual",
+        date: "Date",
+        start: "Start",
+        end: "End",
+        breakMinutes: "Break in minutes",
+        entryNotePlaceholder: "Project, task, or note",
+        saveEntry: "Save entry",
+        today: "Today",
+        weeklyBalance: "Weekly balance",
+        entries: "Entries",
+        balanced: "Balanced",
+        high: "High",
+        critical: "Critical",
+        lowHint: "Low workload. Capacity available.",
+        nearHint: "Near capacity. Prioritize carefully.",
+        overloadHint: "Overload. Rebalance scope or staffing.",
+        noEntries: "No entries this week.",
+        workBlock: "Work block",
+        deleteEntry: "Delete entry",
+        noAbsences: "No vacation or sick days in the selected year.",
+        deleteAbsence: "Delete absence",
+        setup: "Setup",
+        settingsTitle: "Settings",
+        profile: "Profile",
+        name: "Name",
+        targetWeekly: "Target working hours / week",
+        vacationAllowance: "Vacation days / year",
+        save: "Save",
+        preview: "Preview",
+        target: "Target",
+        dataCache: "Data & Cache",
+        storageChecking: "Checking browser storage.",
+        storageActive: "Automatic browser storage is active.",
+        storageBlocked: "Browser storage is blocked. Please use export/import.",
+        export: "Export",
+        import: "Import",
+        cacheInfo: "On GitHub Pages, data is stored per browser. Use export and import when switching devices or browsers.",
+        currentOvertime: "Current overtime balance",
+        correctionHours: "Correction in hours",
+        overtimeNotePlaceholder: "e.g. opening balance, payout, correction",
+        book: "Book",
+        correction: "Correction",
+        noOvertime: "No overtime bookings yet.",
+        deleteOvertime: "Delete overtime booking",
+        saved: "Saved",
+        notSaved: "Not saved",
+        saving: "Saving...",
+        entered: "Added",
+        switchLanguage: "Switch to German"
+      }
+    };
     const storeKey = "worktime.tracker.cache.v2";
     const legacyStoreKey = "berlin.holiday.workload.spa.v1";
     const state = loadState();
@@ -541,6 +741,8 @@
       exportData: document.querySelector("#exportData"),
       importDataButton: document.querySelector("#importDataButton"),
       importData: document.querySelector("#importData"),
+      languageToggle: document.querySelector("#languageToggle"),
+      languageToggleText: document.querySelector("#languageToggleText"),
       saveIndicator: document.querySelector("#saveIndicator"),
       saveIndicatorIcon: document.querySelector("#saveIndicatorIcon"),
       saveIndicatorText: document.querySelector("#saveIndicatorText"),
@@ -563,6 +765,7 @@
         vacationAllowance: 30,
         selectedYear: 2025,
         selectedWeek: "",
+        language: "de",
         activeView: "holidays"
       };
     }
@@ -578,15 +781,48 @@
         vacationAllowance: state.vacationAllowance,
         selectedYear: state.selectedYear,
         selectedWeek: state.selectedWeek,
+        language: state.language || "de",
         activeView: state.activeView
       });
     }
 
+    function currentLanguage() {
+      return state.language === "en" ? "en" : "de";
+    }
+
+    function t(key) {
+      const language = currentLanguage();
+      return translations[language]?.[key] || translations.de[key] || key;
+    }
+
+    function currentLocale() {
+      return currentLanguage() === "en" ? "en-GB" : "de-DE";
+    }
+
+    function holidayName(name) {
+      return currentLanguage() === "en" ? holidayNamesEn[name] || name : name;
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLanguage();
+      document.title = t("documentTitle");
+      document.querySelectorAll("[data-i18n]").forEach(element => {
+        element.textContent = t(element.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+        element.placeholder = t(element.dataset.i18nPlaceholder);
+      });
+      if (els.languageToggleText) {
+        els.languageToggleText.textContent = currentLanguage() === "en" ? "DE" : "EN";
+      }
+      if (els.languageToggle) {
+        els.languageToggle.setAttribute("aria-label", t("switchLanguage"));
+      }
+    }
+
     function updateStorageStatus(ok = true) {
       if (!els?.storageStatus) return;
-      els.storageStatus.textContent = ok
-        ? "Automatische Browser-Speicherung ist aktiv."
-        : "Browser-Speicherung ist blockiert. Bitte Export/Import verwenden.";
+      els.storageStatus.textContent = ok ? t("storageActive") : t("storageBlocked");
       els.storageStatus.className = ok
         ? "mt-1 text-sm font-bold text-sage"
         : "mt-1 text-sm font-bold text-red-700";
@@ -598,14 +834,14 @@
       els.saveIndicator.classList.add("inline-flex");
       els.saveIndicatorIcon.className = ok ? "save-check" : "save-check";
       els.saveIndicatorIcon.textContent = ok ? "✓" : "!";
-      els.saveIndicatorText.textContent = ok ? "Gespeichert" : "Nicht gespeichert";
+      els.saveIndicatorText.textContent = ok ? t("saved") : t("notSaved");
       clearTimeout(showSaveIndicator.timer);
       showSaveIndicator.timer = setTimeout(() => {
         els.saveIndicator.classList.add("hidden");
         els.saveIndicator.classList.remove("inline-flex");
         els.saveIndicatorIcon.textContent = "";
         els.saveIndicatorIcon.className = "save-spinner";
-        els.saveIndicatorText.textContent = "Speichern...";
+        els.saveIndicatorText.textContent = t("saving");
       }, 1400);
     }
 
@@ -613,7 +849,7 @@
       if (!button) return;
       const original = button.innerHTML;
       button.disabled = true;
-      button.innerHTML = '<span class="save-spinner" aria-hidden="true"></span> Speichern...';
+      button.innerHTML = `<span class="save-spinner" aria-hidden="true"></span> ${t("saving")}`;
       setTimeout(() => {
         button.innerHTML = `<span class="save-check" aria-hidden="true">${icon}</span> ${label}`;
         setTimeout(() => {
@@ -732,7 +968,7 @@
     }
 
     function formatDate(dateKey, options = { day: "2-digit", month: "short" }) {
-      return new Date(`${dateKey}T12:00`).toLocaleDateString("de-DE", options);
+      return new Date(`${dateKey}T12:00`).toLocaleDateString(currentLocale(), options);
     }
 
     function initControls() {
@@ -900,8 +1136,8 @@
       els.weekdayTotal.textContent = weekdayHolidays.length;
       els.specialTotal.textContent = special.length;
       els.nextHoliday.textContent = next ? formatDate(next.date) : "–";
-      els.calendarTitle.textContent = `Kalender ${year}`;
-      els.vacationBalance.textContent = `${vacationLeft} Tage`;
+      els.calendarTitle.textContent = `${t("calendar")} ${year}`;
+      els.vacationBalance.textContent = `${vacationLeft} ${vacationLeft === 1 ? t("day") : t("days")}`;
 
       els.holidayList.innerHTML = holidays.map(holiday => {
         const weekend = isWeekend(new Date(`${holiday.date}T12:00`));
@@ -910,20 +1146,20 @@
           <article class="flex items-center gap-3 rounded-lg border border-line bg-[#fbfcfb] p-3">
             <div class="grid h-10 w-10 place-items-center rounded-lg bg-[#fff6dc] text-lg">${icon}</div>
             <div class="min-w-0 flex-1">
-              <h4 class="truncate text-sm font-black">${holiday.name}</h4>
+              <h4 class="truncate text-sm font-black">${holidayName(holiday.name)}</h4>
               <p class="text-xs font-bold text-muted">${formatDate(holiday.date, { weekday: "short", day: "2-digit", month: "long" })}</p>
             </div>
-            <span class="rounded-full px-2 py-1 text-xs font-black ${weekend ? "bg-[#f0f3f2] text-muted" : "bg-[#e8f7ef] text-[#146c43]"}">${weekend ? "WE" : "frei"}</span>
+            <span class="rounded-full px-2 py-1 text-xs font-black ${weekend ? "bg-[#f0f3f2] text-muted" : "bg-[#e8f7ef] text-[#146c43]"}">${weekend ? t("weekendShort") : t("free")}</span>
           </article>
         `;
       }).join("");
 
-      els.calendarGrid.innerHTML = monthNames.map((monthName, month) => {
+      els.calendarGrid.innerHTML = monthNames[currentLanguage()].map((monthName, month) => {
         const first = new Date(year, month, 1);
         const daysInMonth = new Date(year, month + 1, 0).getDate();
         const leading = (first.getDay() || 7) - 1;
         const blanks = Array.from({ length: leading }, () => '<span class="day-cell"></span>').join("");
-        const dayHeaders = shortDays.map(day => `<span class="text-center text-[10px] font-black text-muted">${day}</span>`).join("");
+        const dayHeaders = shortDays[currentLanguage()].map(day => `<span class="text-center text-[10px] font-black text-muted">${day}</span>`).join("");
         const days = Array.from({ length: daysInMonth }, (_, index) => {
           const day = index + 1;
           const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -940,7 +1176,7 @@
               ? "border-transparent bg-[#f0f3f2] text-muted"
               : "border-transparent bg-[#e8f7ef] text-[#146c43]";
           const marker = absence?.type === "vacation" ? "🏝" : absence?.type === "sick" ? "●" : holiday ? "●" : day;
-          return `<span class="day-cell grid place-items-center rounded-lg border text-xs ${classes}" title="${absence ? (absence.type === "vacation" ? "Urlaub" : "Krankheit") : holiday ? holiday.name : formatDate(dateKey)}">${marker}</span>`;
+          return `<span class="day-cell grid place-items-center rounded-lg border text-xs ${classes}" title="${absence ? (absence.type === "vacation" ? t("vacation") : t("sick")) : holiday ? holidayName(holiday.name) : formatDate(dateKey)}">${marker}</span>`;
         }).join("");
         return `
           <section class="rounded-lg border border-line bg-[#fbfcfb] p-3">
@@ -963,7 +1199,7 @@
       const green = percent <= 69;
       const yellow = percent >= 70 && percent < 100;
       const red = percent >= 100;
-      const status = green ? "Balanced" : yellow ? "High" : "Critical";
+      const status = green ? t("balanced") : yellow ? t("high") : t("critical");
       const dotClass = green
         ? "bg-emerald-500 shadow-emerald-200"
         : yellow
@@ -986,10 +1222,10 @@
       els.workloadOverflow.style.width = `${overflowWidth}%`;
       els.workloadOverflow.style.transform = percent > 100 ? "translateX(-8px) translateY(8px) rotate(10deg)" : "none";
       els.workloadHint.textContent = green
-        ? "Low workload. Capacity available."
+        ? t("lowHint")
         : yellow
-          ? "Near capacity. Prioritize carefully."
-          : "Overload. Rebalance scope or staffing.";
+          ? t("nearHint")
+          : t("overloadHint");
       els.targetMirror.textContent = `${target} h`;
     }
 
@@ -1009,7 +1245,7 @@
       els.entryCount.textContent = String(visibleEntries.length);
 
       if (!visibleEntries.length) {
-        els.timeEntryList.innerHTML = '<div class="rounded-lg border border-dashed border-line bg-[#fbfcfb] p-6 text-center text-sm font-bold text-muted">Keine Einträge in dieser Woche.</div>';
+        els.timeEntryList.innerHTML = `<div class="rounded-lg border border-dashed border-line bg-[#fbfcfb] p-6 text-center text-sm font-bold text-muted">${t("noEntries")}</div>`;
         return;
       }
 
@@ -1017,11 +1253,11 @@
         <article class="flex items-center gap-3 rounded-lg border border-line bg-[#fbfcfb] p-3">
           <div class="grid h-10 w-10 place-items-center rounded-lg bg-[#e8f7ef]" aria-hidden="true">⏱</div>
           <div class="min-w-0 flex-1">
-            <h4 class="truncate text-sm font-black">${entry.note || "Arbeitsblock"}</h4>
+            <h4 class="truncate text-sm font-black">${entry.note || t("workBlock")}</h4>
             <p class="text-xs font-bold text-muted">${formatDate(entry.date, { weekday: "short", day: "2-digit", month: "short" })} · ${entry.start}–${entry.end}</p>
           </div>
           <strong class="text-sm font-black">${formatDuration(entryMinutes(entry))}</strong>
-          <button class="rounded-lg p-2 text-muted hover:bg-[#fff0ee] hover:text-red-700" type="button" data-delete-entry="${entry.id}" aria-label="Eintrag löschen">🗑</button>
+          <button class="rounded-lg p-2 text-muted hover:bg-[#fff0ee] hover:text-red-700" type="button" data-delete-entry="${entry.id}" aria-label="${t("deleteEntry")}">🗑</button>
         </article>
       `).join("");
     }
@@ -1032,7 +1268,7 @@
         .filter(absence => new Date(`${absence.date}T12:00`).getFullYear() === year)
         .sort((a, b) => b.date.localeCompare(a.date));
       if (!absences.length) {
-        els.absenceList.innerHTML = '<div class="rounded-lg border border-dashed border-line bg-[#fbfcfb] p-10 text-center text-sm font-bold text-muted">Keine Urlaubs- oder Krankheitstage im ausgewählten Jahr.</div>';
+        els.absenceList.innerHTML = `<div class="rounded-lg border border-dashed border-line bg-[#fbfcfb] p-10 text-center text-sm font-bold text-muted">${t("noAbsences")}</div>`;
         return;
       }
       els.absenceList.innerHTML = `
@@ -1041,10 +1277,10 @@
             <article class="flex items-center gap-3 rounded-lg border border-line bg-[#fbfcfb] p-3">
               <div class="grid h-10 w-10 place-items-center rounded-lg ${absence.type === "vacation" ? "bg-[#fff6dc]" : "bg-[#fff0ee]"}" aria-hidden="true">${absence.type === "vacation" ? "🏝" : "●"}</div>
               <div class="min-w-0 flex-1">
-                <h4 class="truncate text-sm font-black">${absence.type === "vacation" ? "Urlaub" : "Krankheit"}</h4>
+                <h4 class="truncate text-sm font-black">${absence.type === "vacation" ? t("vacation") : t("sick")}</h4>
                 <p class="text-xs font-bold text-muted">${formatDate(absence.date, { weekday: "short", day: "2-digit", month: "short" })} · ${absence.hours} h</p>
               </div>
-              <button class="rounded-lg p-2 text-muted hover:bg-[#fff0ee] hover:text-red-700" type="button" data-delete-absence="${absence.id}" aria-label="Abwesenheit löschen">🗑</button>
+              <button class="rounded-lg p-2 text-muted hover:bg-[#fff0ee] hover:text-red-700" type="button" data-delete-absence="${absence.id}" aria-label="${t("deleteAbsence")}">🗑</button>
             </article>
           `).join("")}
         </div>
@@ -1059,7 +1295,7 @@
       els.overtimeAccount.textContent = formatDuration(overtimeAccountMinutes(), true);
       const items = [...(state.overtimeAdjustments || [])].sort((a, b) => b.date.localeCompare(a.date));
       if (!items.length) {
-        els.overtimeList.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-sm font-bold text-muted">Noch keine Überstundenbuchungen.</td></tr>';
+        els.overtimeList.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-sm font-bold text-muted">${t("noOvertime")}</td></tr>`;
         return;
       }
       els.overtimeList.innerHTML = items.map(item => `
@@ -1068,13 +1304,14 @@
           <td class="py-4 pr-4 font-black">${formatDuration(Math.round(Number(item.hours || 0) * 60), true)}</td>
           <td class="py-4 pr-4">${item.note || ""}</td>
           <td class="py-4 text-right">
-            <button class="rounded-lg p-2 text-muted hover:bg-[#fff0ee] hover:text-red-700" type="button" data-delete-overtime="${item.id}" aria-label="Überstundenbuchung löschen">🗑</button>
+            <button class="rounded-lg p-2 text-muted hover:bg-[#fff0ee] hover:text-red-700" type="button" data-delete-overtime="${item.id}" aria-label="${t("deleteOvertime")}">🗑</button>
           </td>
         </tr>
       `).join("");
     }
 
     function renderAll() {
+      applyTranslations();
       renderHolidayView();
       renderWorkload();
       renderTimeEntries();
@@ -1087,6 +1324,12 @@
 
     els.navButtons.forEach(button => {
       button.addEventListener("click", () => switchView(button.dataset.view));
+    });
+
+    els.languageToggle.addEventListener("click", () => {
+      state.language = currentLanguage() === "en" ? "de" : "en";
+      saveState();
+      renderAll();
     });
 
     els.exportData.addEventListener("click", exportState);
@@ -1122,7 +1365,7 @@
         }));
       state.absences.push(...additions);
       saveState();
-      showButtonSaved(els.absenceSubmit, "Eingetragen", "☀");
+      showButtonSaved(els.absenceSubmit, t("entered"), "☀");
       launchSun(els.absenceSubmit);
       els.absenceForm.reset();
       els.absenceFrom.value = isoDate(new Date());
@@ -1165,7 +1408,7 @@
       if (!entry.date || !entry.start || !entry.end || entryMinutes(entry) <= 0) return;
       state.timeEntries.push(entry);
       saveState();
-      showButtonSaved(els.timeEntrySubmit, "Gespeichert", "✓");
+      showButtonSaved(els.timeEntrySubmit, t("saved"), "✓");
       launchConfetti(els.timeEntrySubmit);
       els.timeEntryForm.reset();
       els.entryDate.value = isoDate(new Date());
