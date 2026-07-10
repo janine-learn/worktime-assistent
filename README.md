@@ -3,7 +3,7 @@
 A minimalist, single-page worktime tracking application featuring complete localization, data portability, and intuitive UX. This repository serves as a functional prototype and a comprehensive case study exploring the boundaries of rapid AI-assisted development (**Vibe Coding** via Codex).
 
 ## 🚀 Live Demo
-👉 **[Click here to open the live application](DEIN_GITHUB_PAGES_LINK_HIER_EINFÜGEN)**
+👉 **[[Click here to open the live application][https://janine-learn.github.io/worktime-assistent]**
 
 ---
 
