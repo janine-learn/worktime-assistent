@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Berlin Holiday & Workload Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#17211d",
+            muted: "#65716c",
+            line: "#dbe2de",
+            sage: "#0f766e",
+            sageDark: "#0b5f59",
+            panel: "#ffffff",
+            canvas: "#f5f7f6",
+            violet: "#7c3aed"
+          },
+          boxShadow: {
+            soft: "0 18px 60px rgba(22, 32, 29, .10)"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :focus-visible {
+      outline: 3px solid #7c3aed;
+      outline-offset: 3px;
+      box-shadow: 0 0 0 6px rgba(124, 58, 237, .15);
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      min-height: 2rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-ink antialiased">
+  <div class="mx-auto grid min-h-screen w-[min(1320px,calc(100%-28px))] gap-4 py-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:py-6">
+    <aside class="rounded-lg border border-line bg-white p-3 shadow-soft lg:sticky lg:top-6 lg:h-[calc(100vh-48px)]">
+      <div class="mb-5 rounded-lg bg-[#e8f7ef] p-4">
+        <div class="mb-2 grid h-11 w-11 place-items-center rounded-lg bg-white text-2xl shadow-sm" aria-hidden="true">🏙️</div>
+        <h1 class="text-xl font-black leading-tight">Worktime Tracker</h1>
+        <p class="mt-1 text-sm font-bold text-muted">2025–2035</p>
+      </div>
+
+      <nav class="grid gap-2" aria-label="Hauptnavigation">
+        <button class="nav-button flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-black transition" data-view="holidays" type="button">
+          <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#fff6dc]" aria-hidden="true">📅</span>
+          Feiertage & Urlaub
+        </button>
+        <button class="nav-button flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-black transition" data-view="workload" type="button">
+          <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#e8f7ef]" aria-hidden="true">📊</span>
+          Workload Tracker
+        </button>
+        <button class="nav-button flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-black transition" data-view="settings" type="button">
+          <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#f0f3f2]" aria-hidden="true">⚙️</span>
+          Einstellungen
+        </button>
+      </nav>
+    </aside>
+
+    <main class="min-w-0">
+      <section class="view space-y-4" id="view-holidays">
+        <header class="flex flex-col gap-4 rounded-lg border border-line bg-white p-5 shadow-soft md:flex-row md:items-end md:justify-between">
+          <div>
+            <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-[#e8f7ef] px-3 py-1 text-xs font-black text-sage">📍 Berlin</p>
+            <h2 class="text-3xl font-black tracking-tight lg:text-5xl">Feiertage & Urlaub</h2>
+          </div>
+          <label class="grid gap-1 text-xs font-black text-muted">
+            Jahr
+            <select id="holidayYear" class="h-11 rounded-lg border border-line bg-white px-3 text-base font-black text-ink"></select>
+          </label>
+        </header>
+
+        <div class="grid gap-4 md:grid-cols-4">
+          <article class="rounded-lg border border-line bg-white p-5 shadow-soft">
+            <p class="text-xs font-black uppercase text-muted">Gesamt</p>
+            <strong id="holidayTotal" class="mt-2 block text-4xl font-black">0</strong>
+          </article>
+          <article class="rounded-lg border border-line bg-white p-5 shadow-soft">
+            <p class="text-xs font-black uppercase text-muted">Werktags</p>
+            <strong id="weekdayTotal" class="mt-2 block text-4xl font-black">0</strong>
+          </article>
+          <article class="rounded-lg border border-line bg-white p-5 shadow-soft">
+            <p class="text-xs font-black uppercase text-muted">Special</p>
+            <strong id="specialTotal" class="mt-2 block text-4xl font-black">0</strong>
+          </article>
+          <article class="rounded-lg border border-line bg-white p-5 shadow-soft">
+            <p class="text-xs font-black uppercase text-muted">Nächster</p>
+            <strong id="nextHoliday" class="mt-2 block text-2xl font-black">–</strong>
+          </article>
+        </div>
+
+        <section class="rounded-lg border border-line bg-white p-5 shadow-soft">
+          <div class="mb-5 flex items-center justify-between gap-3">
+            <h3 class="text-2xl font-black">Urlaub und Krankheit</h3>
+            <span id="vacationBalance" class="rounded-full bg-[#fff6dc] px-4 py-2 text-sm font-black text-[#8a5a00]">0 Tage</span>
+          </div>
+          <form id="absenceForm" class="grid gap-3 lg:grid-cols-4">
+            <label class="grid gap-2 text-sm font-black text-muted">
+              Von
+              <input id="absenceFrom" type="date" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
+            </label>
+            <label class="grid gap-2 text-sm font-black text-muted">
+              Bis
+              <input id="absenceTo" type="date" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
+            </label>
+            <label class="grid gap-2 text-sm font-black text-muted">
+              Art
+              <select id="absenceType" class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
+                <option value="vacation">Urlaub</option>
+                <option value="sick">Krankheit</option>
+              </select>
+            </label>
+            <label class="grid gap-2 text-sm font-black text-muted">
+              Stunden pro Tag
+              <input id="absenceHours" type="number" min="0" max="24" step="0.5" value="8" class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
+            </label>
+            <label class="grid gap-2 text-sm font-black text-muted lg:col-span-2">
+              Notiz
+              <input id="absenceNote" type="text" maxlength="140" placeholder="Optional" class="h-12 rounded-lg border border-line px-3 text-base font-bold text-ink">
+            </label>
+            <button class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-sage px-4 text-lg font-black text-white shadow-sm hover:bg-sageDark lg:mt-7" type="submit">
+              <span aria-hidden="true">📅</span>
+              Eintragen
+            </button>
+          </form>
+          <div id="absenceList" class="mt-5"></div>
+        </section>
+
+        <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <section class="rounded-lg border border-line bg-white p-4 shadow-soft">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h3 id="calendarTitle" class="text-xl font-black">Kalender</h3>
+              <div class="flex flex-wrap gap-2 text-xs font-black">
+                <span class="rounded-full bg-[#fff6dc] px-3 py-1 text-[#8a5a00]">● Feiertag</span>
+                <span class="rounded-full bg-[#f0f3f2] px-3 py-1 text-muted">● Wochenende</span>
+                <span class="rounded-full bg-[#e8f7ef] px-3 py-1 text-[#146c43]">● Arbeitstag</span>
+              </div>
+            </div>
+            <div id="calendarGrid" class="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3"></div>
+          </section>
+
+          <section class="rounded-lg border border-line bg-white p-4 shadow-soft">
+            <div class="mb-4 flex items-center justify-between">
+              <h3 class="text-xl font-black">Liste</h3>
+              <span aria-hidden="true" class="text-2xl">🎉</span>
+            </div>
+            <div id="holidayList" class="max-h-[760px] space-y-2 overflow-auto pr-1"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view hidden space-y-4" id="view-workload">
+        <header class="rounded-lg border border-line bg-white p-5 shadow-soft">
+          <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-[#e8f7ef] px-3 py-1 text-xs font-black text-sage">📊 Live</p>
+          <h2 class="text-3xl font-black tracking-tight lg:text-5xl">Workload Tracker</h2>
+        </header>
+
+        <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <section id="ampelCard" class="rounded-lg border border-line bg-white p-6 shadow-soft">
+            <div class="mb-6 flex items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-black uppercase text-muted">Ampel-System</p>
+                <h3 id="ampelStatus" class="text-4xl font-black">Balanced</h3>
+              </div>
+              <div class="grid h-24 w-14 place-items-center rounded-full bg-[#edf2ef] p-2">
+                <span id="ampelDot" class="h-10 w-10 rounded-full bg-emerald-500 shadow-lg shadow-emerald-200"></span>
+              </div>
+            </div>
+
+            <div class="mb-2 flex items-center justify-between text-sm font-black">
+              <span id="workloadPercent">0%</span>
+              <span id="workloadHours" class="text-muted">0 / 40 h</span>
+            </div>
+            <div class="relative h-8 overflow-visible">
+              <div class="absolute inset-x-0 top-1.5 h-5 rounded-full bg-[#e8eeeb]"></div>
+              <span id="workloadBar" class="absolute left-0 top-1.5 block h-5 rounded-full bg-emerald-500 transition-all duration-300"></span>
+              <span id="workloadOverflow" class="absolute top-1.5 hidden h-5 origin-left rounded-r-full bg-red-500 shadow-lg shadow-red-200 transition-all duration-300"></span>
+            </div>
+            <p id="workloadHint" class="mt-4 text-sm font-bold text-muted"></p>
+          </section>
+
+          <section class="rounded-lg border border-line bg-white p-5 shadow-soft">
+            <h3 class="mb-4 text-xl font-black">Woche</h3>
+            <div class="grid gap-4">
+              <label class="grid gap-1 text-xs font-black text-muted">
+                Ist-Stunden
+                <input id="actualHours" type="number" min="0" max="120" step="0.5" value="32" class="h-12 rounded-lg border border-line px-3 text-xl font-black text-ink">
+              </label>
+              <label class="grid gap-1 text-xs font-black text-muted">
+                Woche
+                <input id="weekLabel" type="week" class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
+              </label>
+              <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
+                <p class="text-xs font-black uppercase text-muted">Soll aus Einstellungen</p>
+                <strong id="targetMirror" class="mt-2 block text-3xl font-black">40 h</strong>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="grid gap-4 xl:grid-cols-[minmax(0,560px)_minmax(0,1fr)]">
+          <form id="timeEntryForm" class="rounded-lg border border-line bg-white p-6 shadow-soft">
+            <div class="mb-6 flex items-center justify-between gap-4">
+              <h3 class="text-2xl font-black">Arbeitszeit eintragen</h3>
+              <span class="inline-flex items-center gap-2 rounded-full bg-[#f0f3f2] px-4 py-2 text-sm font-black text-muted">
+                <span class="h-2.5 w-2.5 rounded-full bg-[#65716c]" aria-hidden="true"></span>
+                Manuell
+              </span>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label class="grid gap-2 text-sm font-black text-muted">
+                Datum
+                <input id="entryDate" type="date" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
+              </label>
+              <label class="grid gap-2 text-sm font-black text-muted">
+                Start
+                <input id="entryStart" type="time" value="09:00" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
+              </label>
+              <label class="grid gap-2 text-sm font-black text-muted">
+                Ende
+                <input id="entryEnd" type="time" value="17:00" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
+              </label>
+              <label class="grid gap-2 text-sm font-black text-muted">
+                Pause in Minuten
+                <input id="entryBreak" type="number" min="0" step="5" value="0" class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
+              </label>
+              <label class="grid gap-2 text-sm font-black text-muted sm:col-span-2">
+                Notiz
+                <textarea id="entryNote" maxlength="180" placeholder="Projekt, Tätigkeit oder Hinweis" class="min-h-24 rounded-lg border border-line p-3 text-base font-bold text-ink"></textarea>
+              </label>
+            </div>
+
+            <button class="mt-5 inline-flex h-14 w-full items-center justify-center gap-3 rounded-lg bg-sage px-4 text-lg font-black text-white shadow-sm hover:bg-sageDark" type="submit">
+              <span aria-hidden="true">💾</span>
+              Eintrag speichern
+            </button>
+
+            <div class="mt-5 grid grid-cols-3 gap-3">
+              <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
+                <p class="text-sm font-bold text-muted">Heute</p>
+                <strong id="todayEntryTotal" class="mt-2 block text-2xl font-black">0:00</strong>
+              </div>
+              <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
+                <p class="text-sm font-bold text-muted">Woche</p>
+                <strong id="weekEntryTotal" class="mt-2 block text-2xl font-black">0:00</strong>
+              </div>
+              <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
+                <p class="text-sm font-bold text-muted">Wochensaldo</p>
+                <strong id="weekEntryBalance" class="mt-2 block text-2xl font-black">0:00</strong>
+              </div>
+            </div>
+          </form>
+
+          <section class="rounded-lg border border-line bg-white p-5 shadow-soft">
+            <div class="mb-4 flex items-center justify-between">
+              <h3 class="text-xl font-black">Einträge</h3>
+              <span id="entryCount" class="rounded-full bg-[#e8f7ef] px-3 py-1 text-xs font-black text-sage">0</span>
+            </div>
+            <div id="timeEntryList" class="space-y-2"></div>
+          </section>
+        </section>
+      </section>
+
+      <section class="view hidden space-y-4" id="view-settings">
+        <header class="rounded-lg border border-line bg-white p-5 shadow-soft">
+          <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-[#f0f3f2] px-3 py-1 text-xs font-black text-muted">⚙️ Setup</p>
+          <h2 class="text-3xl font-black tracking-tight lg:text-5xl">Einstellungen</h2>
+        </header>
+
+        <section class="grid gap-4 lg:grid-cols-2">
+          <form class="rounded-lg border border-line bg-white p-5 shadow-soft" id="settingsForm">
+            <h3 class="mb-4 text-xl font-black">Profil</h3>
+            <div class="grid gap-4">
+              <label class="grid gap-1 text-xs font-black text-muted">
+                Name
+                <input id="profileName" type="text" value="Berlin Team" class="h-11 rounded-lg border border-line px-3 text-base font-bold text-ink">
+              </label>
+              <label class="grid gap-1 text-xs font-black text-muted">
+                Soll-Arbeitszeit / Woche
+                <input id="targetHours" type="number" min="1" max="80" step="0.5" value="40" class="h-11 rounded-lg border border-line px-3 text-base font-bold text-ink">
+              </label>
+              <label class="grid gap-1 text-xs font-black text-muted">
+                Urlaubstage / Jahr
+                <input id="vacationAllowance" type="number" min="0" max="80" step="0.5" value="30" class="h-11 rounded-lg border border-line px-3 text-base font-bold text-ink">
+              </label>
+              <button class="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-sage px-4 font-black text-white shadow-sm hover:bg-sageDark" type="submit">
+                <span aria-hidden="true">💾</span>
+                Speichern
+              </button>
+            </div>
+          </form>
+
+          <aside class="rounded-lg border border-line bg-white p-5 shadow-soft">
+            <h3 class="mb-4 text-xl font-black">Preview</h3>
+            <div class="grid gap-3">
+              <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
+                <p class="text-xs font-black uppercase text-muted">Profil</p>
+                <strong id="profilePreview" class="mt-2 block text-2xl font-black">Berlin Team</strong>
+              </div>
+              <div class="rounded-lg border border-line bg-[#fbfcfb] p-4">
+                <p class="text-xs font-black uppercase text-muted">Soll</p>
+                <strong id="targetPreview" class="mt-2 block text-2xl font-black">40 h</strong>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="rounded-lg border border-line bg-white p-5 shadow-soft">
+          <div class="mb-5 rounded-lg border border-line bg-[#fbfcfb] p-5">
+            <p class="text-sm font-bold text-muted">Aktuelles Überstundenkonto</p>
+            <strong id="overtimeAccount" class="mt-2 block text-4xl font-black">0:00</strong>
+          </div>
+
+          <form id="overtimeForm" class="grid gap-3 md:grid-cols-[minmax(0,220px)_minmax(0,220px)_minmax(0,1fr)]">
+            <label class="grid gap-2 text-sm font-black text-muted">
+              Datum
+              <input id="overtimeDate" type="date" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
+            </label>
+            <label class="grid gap-2 text-sm font-black text-muted">
+              Korrektur in Stunden
+              <input id="overtimeHours" type="number" step="0.25" required class="h-12 rounded-lg border border-line px-3 text-base font-black text-ink">
+            </label>
+            <label class="grid gap-2 text-sm font-black text-muted">
+              Notiz
+              <input id="overtimeNote" type="text" maxlength="140" placeholder="z. B. Startsaldo, Auszahlung, Korrektur" class="h-12 rounded-lg border border-line px-3 text-base font-bold text-ink">
+            </label>
+            <button class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-sage px-4 text-lg font-black text-white shadow-sm hover:bg-sageDark md:w-52" type="submit">
+              <span aria-hidden="true">＋</span>
+              Buchen
+            </button>
+          </form>
+
+          <div class="mt-5 overflow-x-auto">
+            <table class="w-full min-w-[620px] border-collapse">
+              <thead>
+                <tr class="border-b border-line text-left text-xs font-black uppercase text-muted">
+                  <th class="py-3 pr-4">Datum</th>
+                  <th class="py-3 pr-4">Korrektur</th>
+                  <th class="py-3 pr-4">Notiz</th>
+                  <th class="py-3"></th>
+                </tr>
+              </thead>
+              <tbody id="overtimeList"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const fixedHolidays = [
+      ["01-01", "Neujahr"],
+      ["03-08", "Internationaler Frauentag"],
+      ["05-01", "Tag der Arbeit"],
+      ["10-03", "Tag der Deutschen Einheit"],
+      ["12-25", "1. Weihnachtstag"],
+      ["12-26", "2. Weihnachtstag"]
+    ];
+
+    const oneTimeHolidays = {
+      "2025-05-08": "80. Jahrestag der Befreiung",
+      "2028-06-17": "75. Jahrestag des Volksaufstands in der DDR"
+    };
+
+    const variableHolidays = {
+      2025: [["04-18", "Karfreitag"], ["04-21", "Ostermontag"], ["05-29", "Christi Himmelfahrt"], ["06-09", "Pfingstmontag"]],
+      2026: [["04-03", "Karfreitag"], ["04-06", "Ostermontag"], ["05-14", "Christi Himmelfahrt"], ["05-25", "Pfingstmontag"]],
+      2027: [["03-26", "Karfreitag"], ["03-29", "Ostermontag"], ["05-06", "Christi Himmelfahrt"], ["05-17", "Pfingstmontag"]],
+      2028: [["04-14", "Karfreitag"], ["04-17", "Ostermontag"], ["05-25", "Christi Himmelfahrt"], ["06-05", "Pfingstmontag"]],
+      2029: [["03-30", "Karfreitag"], ["04-02", "Ostermontag"], ["05-10", "Christi Himmelfahrt"], ["05-21", "Pfingstmontag"]],
+      2030: [["04-19", "Karfreitag"], ["04-22", "Ostermontag"], ["05-30", "Christi Himmelfahrt"], ["06-10", "Pfingstmontag"]],
+      2031: [["04-11", "Karfreitag"], ["04-14", "Ostermontag"], ["05-22", "Christi Himmelfahrt"], ["06-02", "Pfingstmontag"]],
+      2032: [["03-26", "Karfreitag"], ["03-29", "Ostermontag"], ["05-06", "Christi Himmelfahrt"], ["05-17", "Pfingstmontag"]],
+      2033: [["04-15", "Karfreitag"], ["04-18", "Ostermontag"], ["05-26", "Christi Himmelfahrt"], ["06-06", "Pfingstmontag"]],
+      2034: [["04-07", "Karfreitag"], ["04-10", "Ostermontag"], ["05-18", "Christi Himmelfahrt"], ["05-29", "Pfingstmontag"]],
+      2035: [["03-23", "Karfreitag"], ["03-26", "Ostermontag"], ["05-03", "Christi Himmelfahrt"], ["05-14", "Pfingstmontag"]]
+    };
+
+    const monthNames = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+    const shortDays = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+    const storeKey = "worktime.tracker.cache.v2";
+    const legacyStoreKey = "berlin.holiday.workload.spa.v1";
+    const state = loadState();
+    const els = {
+      navButtons: document.querySelectorAll(".nav-button"),
+      views: document.querySelectorAll(".view"),
+      holidayYear: document.querySelector("#holidayYear"),
+      holidayTotal: document.querySelector("#holidayTotal"),
+      weekdayTotal: document.querySelector("#weekdayTotal"),
+      specialTotal: document.querySelector("#specialTotal"),
+      nextHoliday: document.querySelector("#nextHoliday"),
+      vacationBalance: document.querySelector("#vacationBalance"),
+      absenceForm: document.querySelector("#absenceForm"),
+      absenceFrom: document.querySelector("#absenceFrom"),
+      absenceTo: document.querySelector("#absenceTo"),
+      absenceType: document.querySelector("#absenceType"),
+      absenceHours: document.querySelector("#absenceHours"),
+      absenceNote: document.querySelector("#absenceNote"),
+      absenceList: document.querySelector("#absenceList"),
+      calendarTitle: document.querySelector("#calendarTitle"),
+      calendarGrid: document.querySelector("#calendarGrid"),
+      holidayList: document.querySelector("#holidayList"),
+      actualHours: document.querySelector("#actualHours"),
+      weekLabel: document.querySelector("#weekLabel"),
+      targetMirror: document.querySelector("#targetMirror"),
+      ampelStatus: document.querySelector("#ampelStatus"),
+      ampelDot: document.querySelector("#ampelDot"),
+      workloadPercent: document.querySelector("#workloadPercent"),
+      workloadHours: document.querySelector("#workloadHours"),
+      workloadBar: document.querySelector("#workloadBar"),
+      workloadOverflow: document.querySelector("#workloadOverflow"),
+      workloadHint: document.querySelector("#workloadHint"),
+      timeEntryForm: document.querySelector("#timeEntryForm"),
+      entryDate: document.querySelector("#entryDate"),
+      entryStart: document.querySelector("#entryStart"),
+      entryEnd: document.querySelector("#entryEnd"),
+      entryBreak: document.querySelector("#entryBreak"),
+      entryNote: document.querySelector("#entryNote"),
+      todayEntryTotal: document.querySelector("#todayEntryTotal"),
+      weekEntryTotal: document.querySelector("#weekEntryTotal"),
+      weekEntryBalance: document.querySelector("#weekEntryBalance"),
+      entryCount: document.querySelector("#entryCount"),
+      timeEntryList: document.querySelector("#timeEntryList"),
+      settingsForm: document.querySelector("#settingsForm"),
+      profileName: document.querySelector("#profileName"),
+      targetHours: document.querySelector("#targetHours"),
+      vacationAllowance: document.querySelector("#vacationAllowance"),
+      profilePreview: document.querySelector("#profilePreview"),
+      targetPreview: document.querySelector("#targetPreview"),
+      overtimeAccount: document.querySelector("#overtimeAccount"),
+      overtimeForm: document.querySelector("#overtimeForm"),
+      overtimeDate: document.querySelector("#overtimeDate"),
+      overtimeHours: document.querySelector("#overtimeHours"),
+      overtimeNote: document.querySelector("#overtimeNote"),
+      overtimeList: document.querySelector("#overtimeList")
+    };
+
+    function defaultState() {
+      return {
+        profileName: "Berlin Team",
+        targetHours: 40,
+        actualHours: 32,
+        timeEntries: [],
+        overtimeAdjustments: [],
+        absences: [],
+        vacationAllowance: 30,
+        selectedYear: 2025,
+        selectedWeek: "",
+        activeView: "holidays"
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(storeKey) || localStorage.getItem(legacyStoreKey) || "{}";
+        const saved = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...saved,
+          timeEntries: saved.timeEntries || [],
+          overtimeAdjustments: saved.overtimeAdjustments || [],
+          absences: saved.absences || [],
+          vacationAllowance: saved.vacationAllowance ?? 30
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      const serialized = JSON.stringify({
+        profileName: state.profileName,
+        targetHours: state.targetHours,
+        actualHours: state.actualHours,
+        timeEntries: state.timeEntries || [],
+        overtimeAdjustments: state.overtimeAdjustments || [],
+        absences: state.absences || [],
+        vacationAllowance: state.vacationAllowance,
+        selectedYear: state.selectedYear,
+        selectedWeek: state.selectedWeek,
+        activeView: state.activeView
+      });
+      localStorage.setItem(storeKey, serialized);
+      localStorage.setItem(legacyStoreKey, serialized);
+    }
+
+    function getHolidays(year) {
+      return [
+        ...fixedHolidays.map(([day, name]) => ({ date: `${year}-${day}`, name, type: "fixed" })),
+        ...(variableHolidays[year] || []).map(([day, name]) => ({ date: `${year}-${day}`, name, type: "variable" })),
+        ...Object.entries(oneTimeHolidays)
+          .filter(([date]) => date.startsWith(String(year)))
+          .map(([date, name]) => ({ date, name, type: "special" }))
+      ].sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function isWeekend(date) {
+      const day = date.getDay();
+      return day === 0 || day === 6;
+    }
+
+    function formatDate(dateKey, options = { day: "2-digit", month: "short" }) {
+      return new Date(`${dateKey}T12:00`).toLocaleDateString("de-DE", options);
+    }
+
+    function initControls() {
+      els.holidayYear.innerHTML = Array.from({ length: 11 }, (_, index) => 2025 + index)
+        .map(year => `<option value="${year}">${year}</option>`)
+        .join("");
+      els.holidayYear.value = state.selectedYear;
+      els.actualHours.value = state.actualHours;
+      els.profileName.value = state.profileName;
+      els.targetHours.value = state.targetHours;
+      els.vacationAllowance.value = state.vacationAllowance;
+      els.entryDate.value = isoDate(new Date());
+      els.absenceFrom.value = isoDate(new Date());
+      els.absenceTo.value = isoDate(new Date());
+      els.absenceHours.value = Math.round((Number(state.targetHours || 40) / 5) * 10) / 10;
+      els.overtimeDate.value = isoDate(new Date());
+      const now = new Date();
+      const week = `${now.getFullYear()}-W${String(getWeekNumber(now)).padStart(2, "0")}`;
+      els.weekLabel.value = state.selectedWeek || week;
+    }
+
+    function isoDate(date) {
+      const local = new Date(date);
+      local.setMinutes(local.getMinutes() - local.getTimezoneOffset());
+      return local.toISOString().slice(0, 10);
+    }
+
+    function minutesBetween(date, start, end) {
+      const startDate = new Date(`${date}T${start}`);
+      let endDate = new Date(`${date}T${end}`);
+      if (endDate < startDate) endDate.setDate(endDate.getDate() + 1);
+      return Math.max(0, Math.round((endDate - startDate) / 60000));
+    }
+
+    function entryMinutes(entry) {
+      return Math.max(0, minutesBetween(entry.date, entry.start, entry.end) - Number(entry.breakMinutes || 0));
+    }
+
+    function formatDuration(minutes, signed = false) {
+      const sign = minutes < 0 ? "-" : signed && minutes > 0 ? "+" : "";
+      const abs = Math.abs(Math.round(minutes));
+      return `${sign}${Math.floor(abs / 60)}:${String(abs % 60).padStart(2, "0")}`;
+    }
+
+    function weekStart(date) {
+      const d = new Date(date);
+      const day = d.getDay() || 7;
+      d.setDate(d.getDate() - day + 1);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function weekRangeFromInput() {
+      const value = els.weekLabel.value;
+      if (!value) {
+        const start = weekStart(new Date());
+        return { from: isoDate(start), to: isoDate(addDays(start, 6)) };
+      }
+      const [year, weekRaw] = value.split("-W").map(Number);
+      const simple = new Date(Date.UTC(year, 0, 1 + (weekRaw - 1) * 7));
+      const day = simple.getUTCDay() || 7;
+      simple.setUTCDate(simple.getUTCDate() + 1 - day);
+      return { from: isoDate(simple), to: isoDate(addDays(simple, 6)) };
+    }
+
+    function totalEntriesForRange(from, to) {
+      return state.timeEntries
+        .filter(entry => entry.date >= from && entry.date <= to)
+        .reduce((sum, entry) => sum + entryMinutes(entry), 0);
+    }
+
+    function datesInRange(from, to) {
+      const result = [];
+      if (!from || !to) return result;
+      const start = new Date(`${from}T12:00`);
+      const end = new Date(`${to}T12:00`);
+      for (let cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
+        result.push(isoDate(cursor));
+      }
+      return result;
+    }
+
+    function isHolidayDate(date, year = Number(els.holidayYear.value)) {
+      return getHolidays(year).some(holiday => holiday.date === date);
+    }
+
+    function isRegularWorkday(date) {
+      const year = new Date(`${date}T12:00`).getFullYear();
+      return !isWeekend(new Date(`${date}T12:00`)) && !isHolidayDate(date, year);
+    }
+
+    function vacationDaysUsed(year = Number(els.holidayYear.value)) {
+      return new Set(
+        state.absences
+          .filter(absence => absence.type === "vacation" && new Date(`${absence.date}T12:00`).getFullYear() === year)
+          .map(absence => absence.date)
+      ).size;
+    }
+
+    function syncActualHoursFromEntries() {
+      const range = weekRangeFromInput();
+      const minutes = totalEntriesForRange(range.from, range.to);
+      if (minutes > 0) {
+        state.actualHours = Math.round((minutes / 60) * 100) / 100;
+        els.actualHours.value = state.actualHours;
+      }
+    }
+
+    function overtimeAdjustmentMinutes() {
+      return (state.overtimeAdjustments || []).reduce((sum, item) => sum + Math.round(Number(item.hours || 0) * 60), 0);
+    }
+
+    function automaticOvertimeMinutes() {
+      const weeks = new Map();
+      state.timeEntries.forEach(entry => {
+        const start = isoDate(weekStart(new Date(`${entry.date}T12:00`)));
+        weeks.set(start, (weeks.get(start) || 0) + entryMinutes(entry));
+      });
+      return [...weeks.values()].reduce((sum, minutes) => sum + minutes - Number(state.targetHours || 0) * 60, 0);
+    }
+
+    function overtimeAccountMinutes() {
+      return automaticOvertimeMinutes() + overtimeAdjustmentMinutes();
+    }
+
+    function getWeekNumber(date) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const day = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - day);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function switchView(view) {
+      state.activeView = view;
+      els.views.forEach(section => section.classList.toggle("hidden", section.id !== `view-${view}`));
+      els.navButtons.forEach(button => {
+        const active = button.dataset.view === view;
+        button.classList.toggle("bg-[#e8f7ef]", active);
+        button.classList.toggle("text-sage", active);
+        button.classList.toggle("hover:bg-[#f0f3f2]", !active);
+        button.setAttribute("aria-current", active ? "page" : "false");
+      });
+      saveState();
+    }
+
+    function renderHolidayView() {
+      const year = Number(els.holidayYear.value);
+      const holidays = getHolidays(year);
+      const weekdayHolidays = holidays.filter(holiday => !isWeekend(new Date(`${holiday.date}T12:00`)));
+      const special = holidays.filter(holiday => holiday.type === "special");
+      const today = new Date();
+      const next = holidays.find(holiday => new Date(`${holiday.date}T23:59`) >= today) || holidays[0];
+      const holidayMap = new Map(holidays.map(holiday => [holiday.date, holiday]));
+      const absenceMap = new Map(state.absences.map(absence => [absence.date, absence]));
+      const vacationLeft = Math.max(0, Number(state.vacationAllowance || 0) - vacationDaysUsed(year));
+
+      els.holidayTotal.textContent = holidays.length;
+      els.weekdayTotal.textContent = weekdayHolidays.length;
+      els.specialTotal.textContent = special.length;
+      els.nextHoliday.textContent = next ? formatDate(next.date) : "–";
+      els.calendarTitle.textContent = `Kalender ${year}`;
+      els.vacationBalance.textContent = `${vacationLeft} Tage`;
+
+      els.holidayList.innerHTML = holidays.map(holiday => {
+        const weekend = isWeekend(new Date(`${holiday.date}T12:00`));
+        const icon = holiday.type === "special" ? "✨" : holiday.type === "variable" ? "🌿" : "🎉";
+        return `
+          <article class="flex items-center gap-3 rounded-lg border border-line bg-[#fbfcfb] p-3">
+            <div class="grid h-10 w-10 place-items-center rounded-lg bg-[#fff6dc] text-lg">${icon}</div>
+            <div class="min-w-0 flex-1">
+              <h4 class="truncate text-sm font-black">${holiday.name}</h4>
+              <p class="text-xs font-bold text-muted">${formatDate(holiday.date, { weekday: "short", day: "2-digit", month: "long" })}</p>
+            </div>
+            <span class="rounded-full px-2 py-1 text-xs font-black ${weekend ? "bg-[#f0f3f2] text-muted" : "bg-[#e8f7ef] text-[#146c43]"}">${weekend ? "WE" : "frei"}</span>
+          </article>
+        `;
+      }).join("");
+
+      els.calendarGrid.innerHTML = monthNames.map((monthName, month) => {
+        const first = new Date(year, month, 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const leading = (first.getDay() || 7) - 1;
+        const blanks = Array.from({ length: leading }, () => '<span class="day-cell"></span>').join("");
+        const dayHeaders = shortDays.map(day => `<span class="text-center text-[10px] font-black text-muted">${day}</span>`).join("");
+        const days = Array.from({ length: daysInMonth }, (_, index) => {
+          const day = index + 1;
+          const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const holiday = holidayMap.get(dateKey);
+          const absence = absenceMap.get(dateKey);
+          const weekend = isWeekend(new Date(`${dateKey}T12:00`));
+          const classes = absence?.type === "vacation"
+            ? "border-[#ffe2a1] bg-[#fff6dc] text-[#8a5a00] font-black"
+            : absence?.type === "sick"
+              ? "border-[#ffd4ce] bg-[#fff0ee] text-[#a32b20] font-black"
+              : holiday
+            ? "border-[#ffe2a1] bg-[#fff6dc] text-[#8a5a00] font-black"
+            : weekend
+              ? "border-transparent bg-[#f0f3f2] text-muted"
+              : "border-transparent bg-[#e8f7ef] text-[#146c43]";
+          const marker = absence?.type === "vacation" ? "🏝" : absence?.type === "sick" ? "●" : holiday ? "●" : day;
+          return `<span class="day-cell grid place-items-center rounded-lg border text-xs ${classes}" title="${absence ? (absence.type === "vacation" ? "Urlaub" : "Krankheit") : holiday ? holiday.name : formatDate(dateKey)}">${marker}</span>`;
+        }).join("");
+        return `
+          <section class="rounded-lg border border-line bg-[#fbfcfb] p-3">
+            <h3 class="mb-3 flex items-center justify-between text-sm font-black">
+              <span>${monthName}</span>
+              <span class="text-xs text-muted">${year}</span>
+            </h3>
+            <div class="grid grid-cols-7 gap-1">${dayHeaders}${blanks}${days}</div>
+          </section>
+        `;
+      }).join("");
+      renderAbsences();
+    }
+
+    function renderWorkload() {
+      syncActualHoursFromEntries();
+      const target = Number(state.targetHours || 0);
+      const actual = Number(state.actualHours || 0);
+      const percent = target ? Math.round((actual / target) * 100) : 0;
+      const green = percent <= 69;
+      const yellow = percent >= 70 && percent < 100;
+      const red = percent >= 100;
+      const status = green ? "Balanced" : yellow ? "High" : "Critical";
+      const dotClass = green
+        ? "bg-emerald-500 shadow-emerald-200"
+        : yellow
+          ? "bg-amber-400 shadow-amber-200"
+          : "bg-red-500 shadow-red-200";
+      const barClass = green ? "bg-emerald-500" : yellow ? "bg-amber-400" : "bg-red-500";
+      const fillWidth = Math.min(percent, 100);
+      const overflowWidth = Math.min(Math.max(percent - 100, 0), 35);
+
+      els.ampelStatus.textContent = status;
+      els.ampelDot.className = `h-10 w-10 rounded-full shadow-lg ${dotClass}`;
+      els.workloadPercent.textContent = `${percent}%`;
+      els.workloadHours.textContent = `${actual} / ${target} h`;
+      els.workloadBar.className = `absolute left-0 top-1.5 block h-5 rounded-full transition-all duration-300 ${barClass}`;
+      els.workloadBar.style.width = `${fillWidth}%`;
+      els.workloadOverflow.className = red && percent > 100
+        ? "absolute top-1.5 block h-5 origin-left rounded-r-full bg-red-500 shadow-lg shadow-red-200 transition-all duration-300"
+        : "absolute top-1.5 hidden h-5 origin-left rounded-r-full bg-red-500 shadow-lg shadow-red-200 transition-all duration-300";
+      els.workloadOverflow.style.left = "100%";
+      els.workloadOverflow.style.width = `${overflowWidth}%`;
+      els.workloadOverflow.style.transform = percent > 100 ? "translateX(-8px) translateY(8px) rotate(10deg)" : "none";
+      els.workloadHint.textContent = green
+        ? "Low workload. Capacity available."
+        : yellow
+          ? "Near capacity. Prioritize carefully."
+          : "Overload. Rebalance scope or staffing.";
+      els.targetMirror.textContent = `${target} h`;
+    }
+
+    function renderTimeEntries() {
+      const today = isoDate(new Date());
+      const range = weekRangeFromInput();
+      const todayMinutes = totalEntriesForRange(today, today);
+      const weekMinutes = totalEntriesForRange(range.from, range.to);
+      const balance = weekMinutes - Number(state.targetHours || 0) * 60;
+      const visibleEntries = state.timeEntries
+        .filter(entry => entry.date >= range.from && entry.date <= range.to)
+        .sort((a, b) => `${b.date}T${b.start}`.localeCompare(`${a.date}T${a.start}`));
+
+      els.todayEntryTotal.textContent = formatDuration(todayMinutes);
+      els.weekEntryTotal.textContent = formatDuration(weekMinutes);
+      els.weekEntryBalance.textContent = formatDuration(balance, true);
+      els.entryCount.textContent = String(visibleEntries.length);
+
+      if (!visibleEntries.length) {
+        els.timeEntryList.innerHTML = '<div class="rounded-lg border border-dashed border-line bg-[#fbfcfb] p-6 text-center text-sm font-bold text-muted">Keine Einträge in dieser Woche.</div>';
+        return;
+      }
+
+      els.timeEntryList.innerHTML = visibleEntries.map(entry => `
+        <article class="flex items-center gap-3 rounded-lg border border-line bg-[#fbfcfb] p-3">
+          <div class="grid h-10 w-10 place-items-center rounded-lg bg-[#e8f7ef]" aria-hidden="true">⏱</div>
+          <div class="min-w-0 flex-1">
+            <h4 class="truncate text-sm font-black">${entry.note || "Arbeitsblock"}</h4>
+            <p class="text-xs font-bold text-muted">${formatDate(entry.date, { weekday: "short", day: "2-digit", month: "short" })} · ${entry.start}–${entry.end}</p>
+          </div>
+          <strong class="text-sm font-black">${formatDuration(entryMinutes(entry))}</strong>
+          <button class="rounded-lg p-2 text-muted hover:bg-[#fff0ee] hover:text-red-700" type="button" data-delete-entry="${entry.id}" aria-label="Eintrag löschen">🗑</button>
+        </article>
+      `).join("");
+    }
+
+    function renderAbsences() {
+      const year = Number(els.holidayYear.value);
+      const absences = state.absences
+        .filter(absence => new Date(`${absence.date}T12:00`).getFullYear() === year)
+        .sort((a, b) => b.date.localeCompare(a.date));
+      if (!absences.length) {
+        els.absenceList.innerHTML = '<div class="rounded-lg border border-dashed border-line bg-[#fbfcfb] p-10 text-center text-sm font-bold text-muted">Keine Urlaubs- oder Krankheitstage im ausgewählten Jahr.</div>';
+        return;
+      }
+      els.absenceList.innerHTML = `
+        <div class="grid gap-2 md:grid-cols-2">
+          ${absences.map(absence => `
+            <article class="flex items-center gap-3 rounded-lg border border-line bg-[#fbfcfb] p-3">
+              <div class="grid h-10 w-10 place-items-center rounded-lg ${absence.type === "vacation" ? "bg-[#fff6dc]" : "bg-[#fff0ee]"}" aria-hidden="true">${absence.type === "vacation" ? "🏝" : "●"}</div>
+              <div class="min-w-0 flex-1">
+                <h4 class="truncate text-sm font-black">${absence.type === "vacation" ? "Urlaub" : "Krankheit"}</h4>
+                <p class="text-xs font-bold text-muted">${formatDate(absence.date, { weekday: "short", day: "2-digit", month: "short" })} · ${absence.hours} h</p>
+              </div>
+              <button class="rounded-lg p-2 text-muted hover:bg-[#fff0ee] hover:text-red-700" type="button" data-delete-absence="${absence.id}" aria-label="Abwesenheit löschen">🗑</button>
+            </article>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      els.vacationAllowance.value = state.vacationAllowance;
+      els.profilePreview.textContent = state.profileName;
+      els.targetPreview.textContent = `${state.targetHours} h`;
+      els.targetMirror.textContent = `${state.targetHours} h`;
+      els.overtimeAccount.textContent = formatDuration(overtimeAccountMinutes(), true);
+      const items = [...(state.overtimeAdjustments || [])].sort((a, b) => b.date.localeCompare(a.date));
+      if (!items.length) {
+        els.overtimeList.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-sm font-bold text-muted">Noch keine Überstundenbuchungen.</td></tr>';
+        return;
+      }
+      els.overtimeList.innerHTML = items.map(item => `
+        <tr class="border-b border-line">
+          <td class="py-4 pr-4 font-bold">${formatDate(item.date, { day: "2-digit", month: "2-digit", year: "numeric" })}</td>
+          <td class="py-4 pr-4 font-black">${formatDuration(Math.round(Number(item.hours || 0) * 60), true)}</td>
+          <td class="py-4 pr-4">${item.note || ""}</td>
+          <td class="py-4 text-right">
+            <button class="rounded-lg p-2 text-muted hover:bg-[#fff0ee] hover:text-red-700" type="button" data-delete-overtime="${item.id}" aria-label="Überstundenbuchung löschen">🗑</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderHolidayView();
+      renderWorkload();
+      renderTimeEntries();
+      renderSettings();
+    }
+
+    initControls();
+    switchView(state.activeView);
+    renderAll();
+
+    els.navButtons.forEach(button => {
+      button.addEventListener("click", () => switchView(button.dataset.view));
+    });
+
+    els.holidayYear.addEventListener("change", () => {
+      state.selectedYear = Number(els.holidayYear.value);
+      saveState();
+      renderHolidayView();
+    });
+
+    els.absenceForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const from = els.absenceFrom.value;
+      const to = els.absenceTo.value;
+      const hours = Number(els.absenceHours.value || 0);
+      if (!from || !to || to < from || hours <= 0) return;
+      const dates = datesInRange(from, to).filter(isRegularWorkday);
+      const existing = new Set(state.absences.map(absence => `${absence.date}:${absence.type}`));
+      const additions = dates
+        .filter(date => !existing.has(`${date}:${els.absenceType.value}`))
+        .map(date => ({
+          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          date,
+          type: els.absenceType.value,
+          hours,
+          note: els.absenceNote.value.trim()
+        }));
+      state.absences.push(...additions);
+      saveState();
+      els.absenceForm.reset();
+      els.absenceFrom.value = isoDate(new Date());
+      els.absenceTo.value = isoDate(new Date());
+      els.absenceHours.value = Math.round((Number(state.targetHours || 40) / 5) * 10) / 10;
+      renderAll();
+    });
+
+    els.absenceList.addEventListener("click", event => {
+      const button = event.target.closest("[data-delete-absence]");
+      if (!button) return;
+      state.absences = state.absences.filter(absence => absence.id !== button.dataset.deleteAbsence);
+      saveState();
+      renderAll();
+    });
+
+    els.actualHours.addEventListener("input", () => {
+      state.actualHours = Number(els.actualHours.value || 0);
+      saveState();
+      renderWorkload();
+    });
+
+    els.weekLabel.addEventListener("change", () => {
+      state.selectedWeek = els.weekLabel.value;
+      saveState();
+      renderWorkload();
+      renderTimeEntries();
+    });
+
+    els.timeEntryForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const entry = {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        date: els.entryDate.value,
+        start: els.entryStart.value,
+        end: els.entryEnd.value,
+        breakMinutes: Number(els.entryBreak.value || 0),
+        note: els.entryNote.value.trim()
+      };
+      if (!entry.date || !entry.start || !entry.end || entryMinutes(entry) <= 0) return;
+      state.timeEntries.push(entry);
+      saveState();
+      els.timeEntryForm.reset();
+      els.entryDate.value = isoDate(new Date());
+      els.entryStart.value = "09:00";
+      els.entryEnd.value = "17:00";
+      els.entryBreak.value = "0";
+      renderAll();
+    });
+
+    els.timeEntryList.addEventListener("click", event => {
+      const button = event.target.closest("[data-delete-entry]");
+      if (!button) return;
+      state.timeEntries = state.timeEntries.filter(entry => entry.id !== button.dataset.deleteEntry);
+      saveState();
+      renderAll();
+    });
+
+    els.overtimeForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const item = {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        date: els.overtimeDate.value,
+        hours: Number(els.overtimeHours.value || 0),
+        note: els.overtimeNote.value.trim()
+      };
+      if (!item.date || item.hours === 0) return;
+      state.overtimeAdjustments = state.overtimeAdjustments || [];
+      state.overtimeAdjustments.push(item);
+      saveState();
+      els.overtimeForm.reset();
+      els.overtimeDate.value = isoDate(new Date());
+      renderAll();
+    });
+
+    els.overtimeList.addEventListener("click", event => {
+      const button = event.target.closest("[data-delete-overtime]");
+      if (!button) return;
+      state.overtimeAdjustments = (state.overtimeAdjustments || []).filter(item => item.id !== button.dataset.deleteOvertime);
+      saveState();
+      renderAll();
+    });
+
+    els.settingsForm.addEventListener("submit", event => {
+      event.preventDefault();
+      state.profileName = els.profileName.value.trim() || "Berlin Team";
+      state.targetHours = Number(els.targetHours.value || 40);
+      state.vacationAllowance = Number(els.vacationAllowance.value || 0);
+      saveState();
+      renderAll();
+    });
+
+    window.addEventListener("beforeunload", saveState);
+  </script>
+</body>
+</html>
